@@ -1,0 +1,262 @@
+{
+ "unit_spm_infiltrat_boltcarbine_default": {
+  "actor": "spm_infiltrator",
+  "exact": true
+ },
+ "unit_spm_intercessor_boltrifle_default": {
+  "actor": "spm_intercessor",
+  "exact": true
+ },
+ "unit_spm_asintercessor_chainswd_default": {
+  "actor": "spm_asintercessor",
+  "exact": true
+ },
+ "unit_spm_eliminator_boltsniper_default": {
+  "actor": "spm_eliminator",
+  "exact": true
+ },
+ "unit_spm_invictor_incendium_default": {
+  "actor": "spm_invictor",
+  "exact": true
+ },
+ "unit_spm_bladeguard_default": {
+  "actor": "spm_bladeguard",
+  "exact": true
+ },
+ "unit_spm_eradic_meltarifle_default": {
+  "actor": "spm_eradicator",
+  "exact": true
+ },
+ "unit_spm_terminator_stormbolter_default": {
+  "actor": "spm_terminator",
+  "exact": true
+ },
+ "unit_spm_outrider_standard_default": {
+  "actor": "spm_outrider",
+  "exact": true
+ },
+ "unit_spm_dreadnoughtrdm_onsgatling_default": {
+  "actor": "spm_dreadnought",
+  "exact": true
+ },
+ "unit_spm_gladiator_reaper_default": {
+  "actor": "spm_gladiator",
+  "exact": true
+ },
+ "unit_spm_gladiator_valiant": {
+  "actor": "spm_gladiator_valiant",
+  "exact": true
+ },
+ "unit_spm_repulsorexec_plasmainci_default": {
+  "actor": "spm_repulsor",
+  "exact": true
+ },
+ "unit_spm_phoboscptuniq_default": {
+  "actor": "spm_phoboscptuniq",
+  "exact": true
+ },
+ "unit_spm_chaplainuniq_default": {
+  "actor": "spm_chaplainuniq",
+  "exact": true
+ },
+ "unit_spm_chflibruniq_default": {
+  "actor": "spm_chflibruniq",
+  "exact": true
+ },
+ "unit_spm_termcptuniq_default": {
+  "actor": "spm_termcptuniq",
+  "exact": true
+ },
+ "unit_ork_gretchin_blasta_default": {
+  "actor": "ork_gretchin",
+  "exact": true
+ },
+ "unit_ork_shootaboy_shoota_default": {
+  "actor": "ork_shootaboy",
+  "exact": true
+ },
+ "unit_ork_choppaboy_choppa_default": {
+  "actor": "ork_choppaboy",
+  "exact": true
+ },
+ "unit_ork_stormboy_choppa_default": {
+  "actor": "ork_stormboy",
+  "exact": true
+ },
+ "unit_ork_flashgitz_snazzgun_default": {
+  "actor": "ork_flashgitz",
+  "exact": true
+ },
+ "unit_ork_meganob_kustomshoota_default": {
+  "actor": "ork_meganob",
+  "exact": true
+ },
+ "unit_ork_beastboy_choppa_default": {
+  "actor": "ork_beastboy",
+  "exact": true
+ },
+ "unit_ork_squighogboy_standard_default": {
+  "actor": "ork_squighogboy",
+  "exact": true
+ },
+ "unit_ork_bombsquig_standard_default": {
+  "actor": "ork_bombsquig",
+  "exact": true
+ },
+ "unit_ork_mekboy_standard_default": {
+  "actor": "ork_mekboy",
+  "exact": true
+ },
+ "unit_ork_deffkopta_rokkit_default": {
+  "actor": "ork_deffkopta",
+  "exact": true
+ },
+ "unit_ork_deffdread_bigshoota_default": {
+  "actor": "ork_deffdread",
+  "exact": true
+ },
+ "unit_ork_gunwagon_kannon_default": {
+  "actor": "ork_gunwagon",
+  "exact": true
+ },
+ "unit_ork_gorkanaut_megashoota_default": {
+  "actor": "ork_gorkanaut",
+  "exact": true
+ },
+ "unit_ork_bbossuniq_default": {
+  "actor": "ork_bbossuniq",
+  "exact": true
+ },
+ "unit_ork_bbosssquiguniq_default": {
+  "actor": "ork_bbosssquiguniq",
+  "exact": true
+ },
+ "unit_ork_warbossuniq_default": {
+  "actor": "ork_warboss",
+  "exact": true
+ },
+ "unit_ork_wurrboybase_default": {
+  "actor": "ork_wurrboybase",
+  "exact": true
+ },
+ "unit_ork_wurrboyuniq_default": {
+  "actor": "ork_wurrboyuniq",
+  "exact": true
+ },
+ "unit_nec_chronomancuniq_default": {
+  "actor": "nec_chronomancuniq",
+  "exact": true
+ },
+ "unit_nec_skorpekhlduniq_default": {
+  "actor": "nec_skorpekhlduniq",
+  "exact": true
+ },
+ "unit_nec_warrior_gaussflayer_default": {
+  "actor": "nec_warrior",
+  "exact": true
+ },
+ "unit_nec_scarabs_standard_default": {
+  "actor": "nec_scarabs",
+  "exact": true
+ },
+ "unit_nec_spyder_claws_default": {
+  "actor": "nec_spyder",
+  "exact": true
+ },
+ "unit_nec_immortal_gaussblaster_default": {
+  "actor": "nec_immortal",
+  "exact": true
+ },
+ "unit_nec_deathmark_disintegrator_default": {
+  "actor": "nec_deathmark",
+  "exact": true
+ },
+ "unit_nec_tristalker_heatray_default": {
+  "actor": "nec_tristalker",
+  "exact": true
+ },
+ "unit_nec_wraith_claws_default": {
+  "actor": "nec_wraith",
+  "exact": true
+ },
+ "unit_nec_destroyerskorpekh_blades_default": {
+  "actor": "nec_destroyerskorpekh",
+  "exact": true
+ },
+ "unit_nec_lychguard_hyperphaseswd_default": {
+  "actor": "nec_lychguard",
+  "exact": true
+ },
+ "unit_nec_destroyerhvylok_exterm_default": {
+  "actor": "nec_destroyerhvylok",
+  "exact": true
+ },
+ "unit_nec_doomstalker_standard_default": {
+  "actor": "nec_doomstalker",
+  "exact": true
+ },
+ "unit_nec_monolith_gaussfluxarcs_default": {
+  "actor": "nec_monolith",
+  "exact": true
+ },
+ "unit_nec_voiddragon_standard_default": {
+  "actor": "nec_voiddragon",
+  "exact": true
+ },
+ "unit_adm_skiranger_galvrifle_default": {
+  "actor": "adm_skiranger",
+  "exact": true
+ },
+ "unit_adm_skivanguard_radium_default": {
+  "actor": "adm_skivanguard",
+  "exact": true
+ },
+ "unit_adm_sicarian_blades_default": {
+  "actor": "adm_sicarian",
+  "exact": true
+ },
+ "unit_adm_datasmith_standard_default": {
+  "actor": "adm_datasmith",
+  "exact": true
+ },
+ "unit_adm_katabreach_hvyarcrifle_default": {
+  "actor": "adm_katabreach",
+  "exact": true
+ },
+ "unit_adm_katadestroy_gravcannon_default": {
+  "actor": "adm_katadestroy",
+  "exact": true
+ },
+ "unit_adm_electropriest_gauntlets_default": {
+  "actor": "adm_electropriest",
+  "exact": true
+ },
+ "unit_adm_ironstrider_cognisauto_default": {
+  "actor": "adm_ironstrider",
+  "exact": true
+ },
+ "unit_adm_kastelan_incencomb_default": {
+  "actor": "adm_kastelan",
+  "exact": true
+ },
+ "unit_adm_dunecrawler_eradicbeamer_default": {
+  "actor": "adm_dunecrawler",
+  "exact": true
+ },
+ "unit_adm_skorpius_ferrumitecannon": {
+  "actor": "adm_skorpius",
+  "exact": true
+ },
+ "unit_adm_knightcastellan_standard_default": {
+  "actor": "adm_knightcastellan",
+  "exact": true
+ },
+ "unit_adm_skimarshaluniq_default": {
+  "actor": "adm_skimarshaluniq",
+  "exact": true
+ },
+ "unit_adm_tchnoarchuniq_default": {
+  "actor": "adm_tchnoarchuniq",
+  "exact": true
+ }
+}

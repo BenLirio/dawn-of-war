@@ -1,0 +1,262 @@
+{
+"adm_datasmith": [
+"adm_datasmith_standard",
+"adm_datasmith"
+],
+"adm_dunecrawler": [
+"adm_dunecrawler_eradicbeamer",
+"adm_dunecrawler"
+],
+"adm_electropriest": [
+"adm_electropriest_gauntlets",
+"adm_electropriest"
+],
+"adm_ironstrider": [
+"adm_ironstrider_cognisauto",
+"adm_ironstrider"
+],
+"adm_kastelan": [
+"adm_kastelan_hvyphosphor",
+"adm_kastelan"
+],
+"adm_katabreach": [
+"adm_katabreach_hvyarcrifle",
+"adm_katabreach"
+],
+"adm_katadestroy": [
+"adm_katadestroy_gravcannon",
+"adm_katadestroy"
+],
+"adm_knightcastellan": [
+"adm_knightcastellan_standard",
+"adm_knightcastellan"
+],
+"adm_sicarian": [
+"adm_sicarian_blades",
+"adm_sicarian"
+],
+"adm_skimarshaluniq": [
+"adm_skimarshaluniq_base",
+"adm_skimarshaluniq"
+],
+"adm_skiranger": [
+"adm_skiranger_galvrifle",
+"adm_skiranger"
+],
+"adm_skivanguard": [
+"adm_skivanguard_radium",
+"adm_skivanguard"
+],
+"adm_skorpius": [
+"adm_skorpius_ferrumitecannon",
+"adm_skorpius"
+],
+"adm_tchnoarchuniq": [
+"adm_tchnoarchuniq_base",
+"adm_tchnoarchuniq"
+],
+"nec_chronomancuniq": [
+"nec_chronomancuniq_base",
+"nec_chronomancuniq"
+],
+"nec_deathmark": [
+"nec_deathmark_disintegrator",
+"nec_deathmark"
+],
+"nec_destroyerhvylok": [
+"nec_destroyerhvylok_exterm",
+"nec_destroyerhvylok"
+],
+"nec_destroyerskorpekh": [
+"nec_destroyerskorpekh_blades",
+"nec_destroyerskorpekh"
+],
+"nec_doomstalker": [
+"nec_doomstalker_standard",
+"nec_doomstalker"
+],
+"nec_immortal": [
+"nec_immortal_gaussblaster",
+"nec_immortal"
+],
+"nec_lychguard": [
+"nec_lychguard_hyperphaseswd",
+"nec_lychguard"
+],
+"nec_monolith": [
+"nec_monolith_gaussfluxarcs",
+"nec_monolith"
+],
+"nec_scarabs": [
+"nec_scarabs_standard",
+"nec_scarabs"
+],
+"nec_skorpekhlduniq": [
+"nec_skorpekhlduniq_base",
+"nec_skorpekhlduniq"
+],
+"nec_spyder": [
+"nec_spyder_claws",
+"nec_spyder"
+],
+"nec_tristalker": [
+"nec_tristalker_heatray",
+"nec_tristalker"
+],
+"nec_voiddragon": [
+"nec_voiddragon_standard",
+"nec_voiddragon"
+],
+"nec_warrior": [
+"nec_warrior_gaussflayer",
+"nec_warrior"
+],
+"nec_wraith": [
+"nec_wraith_claws",
+"nec_wraith"
+],
+"ork_bbosssquiguniq": [
+"ork_bbosssquiguniq_base",
+"ork_bbosssquiguniq"
+],
+"ork_bbossuniq": [
+"ork_bbossuniq_base",
+"ork_bbossuniq"
+],
+"ork_beastboy": [
+"ork_beastboy_choppa",
+"ork_beastboy"
+],
+"ork_bombsquig": [
+"ork_bombsquig_standard",
+"ork_bombsquig"
+],
+"ork_choppaboy": [
+"ork_choppaboy_choppa",
+"ork_choppaboy"
+],
+"ork_shootaboy": [
+"ork_shootaboy_shoota",
+"ork_choppaboy"
+],
+"ork_deffdread": [
+"ork_deffdread_bigshoota",
+"ork_deffdread"
+],
+"ork_deffkopta": [
+"ork_deffkopta_rokkit",
+"ork_deffkopta"
+],
+"ork_flashgitz": [
+"ork_flashgitz_snazzgun",
+"ork_flashgitz"
+],
+"ork_gorkanaut": [
+"ork_gorkanaut_megashoota",
+"ork_gorkanaut"
+],
+"ork_gretchin": [
+"ork_gretchin_blasta",
+"ork_gretchin"
+],
+"ork_gunwagon": [
+"ork_gunwagon_kannon",
+"ork_gunwagon"
+],
+"ork_meganob": [
+"ork_meganob_kustomshoota",
+"ork_meganob"
+],
+"ork_mekboy": [
+"ork_mekboy_standard",
+"ork_mekboy"
+],
+"ork_squighogboy": [
+"ork_squighogboy_standard",
+"ork_squighogboy"
+],
+"ork_stormboy": [
+"ork_stormboy_choppa",
+"ork_stormboy"
+],
+"ork_warboss": [
+"ork_warbossuniq_base",
+"ork_warboss"
+],
+"ork_wurrboybase": [
+"ork_wurrboybase_base",
+"ork_wurrboybase"
+],
+"ork_wurrboyuniq": [
+"ork_wurrboyuniq_base",
+"ork_wurrboyuniq"
+],
+"spm_asintercessor": [
+"spm_asintercessor_chainswd",
+"spm_asintercessor"
+],
+"spm_bladeguard": [
+"spm_bladeguard_powerswd",
+"spm_bladeguard"
+],
+"spm_chaplainuniq": [
+"spm_chaplainuniq_base",
+"spm_chaplainuniq"
+],
+"spm_chflibruniq": [
+"spm_chflibruniq_base",
+"spm_chflibruniq"
+],
+"spm_dreadnought": [
+"spm_dreadnoughtrdm_onsgatling",
+"spm_dreadnought"
+],
+"spm_eliminator": [
+"spm_eliminator_boltsniper",
+"spm_eliminator"
+],
+"spm_eradicator": [
+"spm_eradic_meltarifle",
+"spm_eradicator"
+],
+"spm_gladiator": [
+"spm_gladiator_reaper",
+"spm_gladiator"
+],
+"spm_gladiator_valiant": [
+"spm_gladiator_valiant",
+"spm_gladiator"
+],
+"spm_infiltrator": [
+"spm_infiltrat_boltcarbine",
+"spm_infiltrator"
+],
+"spm_intercessor": [
+"spm_intercessor_boltrifle",
+"spm_intercessor"
+],
+"spm_invictor": [
+"spm_invictor_incendium",
+"spm_invictor"
+],
+"spm_outrider": [
+"spm_outrider_standard",
+"spm_outrider"
+],
+"spm_phoboscptuniq": [
+"spm_phoboscptuniq_base",
+"spm_phoboscptuniq"
+],
+"spm_repulsor": [
+"spm_repulsorexec_plasmainci",
+"spm_repulsor"
+],
+"spm_termcptuniq": [
+"spm_termcptuniq_base",
+"spm_termcptuniq"
+],
+"spm_terminator": [
+"spm_terminator_stormbolter",
+"spm_terminator"
+]
+}

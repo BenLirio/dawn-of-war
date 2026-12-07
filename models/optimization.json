@@ -1,0 +1,587 @@
+[
+  {
+    "model": "adm_skorpius",
+    "beforeBytes": 7017144,
+    "afterBytes": 6616456,
+    "beforeTracks": 1770,
+    "afterTracks": 240,
+    "clips": 10,
+    "verified": true
+  },
+  {
+    "model": "nec_warrior",
+    "beforeBytes": 7810144,
+    "afterBytes": 7138532,
+    "beforeTracks": 3528,
+    "afterTracks": 1190,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "ork_shootaboy",
+    "beforeBytes": 6502868,
+    "afterBytes": 5509024,
+    "beforeTracks": 5700,
+    "afterTracks": 2299,
+    "clips": 19,
+    "verified": true
+  },
+  {
+    "model": "spm_intercessor",
+    "beforeBytes": 6573656,
+    "afterBytes": 5303644,
+    "beforeTracks": 6960,
+    "afterTracks": 2600,
+    "clips": 20,
+    "verified": true
+  },
+  {
+    "model": "adm_datasmith",
+    "beforeBytes": 11058656,
+    "afterBytes": 9988480,
+    "beforeTracks": 7200,
+    "afterTracks": 3765,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "adm_electropriest",
+    "beforeBytes": 6766004,
+    "afterBytes": 5905928,
+    "beforeTracks": 5280,
+    "afterTracks": 2211,
+    "clips": 11,
+    "verified": true
+  },
+  {
+    "model": "adm_ironstrider",
+    "beforeBytes": 9417172,
+    "afterBytes": 8817840,
+    "beforeTracks": 3321,
+    "afterTracks": 1179,
+    "clips": 9,
+    "verified": true
+  },
+  {
+    "model": "adm_kastelan",
+    "beforeBytes": 9615124,
+    "afterBytes": 8941808,
+    "beforeTracks": 3420,
+    "afterTracks": 1140,
+    "clips": 20,
+    "verified": true
+  },
+  {
+    "model": "adm_knightcastellan",
+    "beforeBytes": 19148580,
+    "afterBytes": 18039752,
+    "beforeTracks": 4953,
+    "afterTracks": 1261,
+    "clips": 13,
+    "verified": true
+  },
+  {
+    "model": "adm_sicarian",
+    "beforeBytes": 7176716,
+    "afterBytes": 6623364,
+    "beforeTracks": 2640,
+    "afterTracks": 460,
+    "clips": 10,
+    "verified": true
+  },
+  {
+    "model": "adm_skimarshaluniq",
+    "beforeBytes": 8594332,
+    "afterBytes": 7662852,
+    "beforeTracks": 4641,
+    "afterTracks": 980,
+    "clips": 7,
+    "verified": true
+  },
+  {
+    "model": "adm_skiranger",
+    "beforeBytes": 6004024,
+    "afterBytes": 5089472,
+    "beforeTracks": 5838,
+    "afterTracks": 2982,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "adm_skivanguard",
+    "beforeBytes": 4863344,
+    "afterBytes": 4040480,
+    "beforeTracks": 4224,
+    "afterTracks": 1232,
+    "clips": 11,
+    "verified": true
+  },
+  {
+    "model": "adm_tchnoarchuniq",
+    "beforeBytes": 14473756,
+    "afterBytes": 12170956,
+    "beforeTracks": 12600,
+    "afterTracks": 3990,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "nec_chronomancuniq",
+    "beforeBytes": 9788856,
+    "afterBytes": 8791712,
+    "beforeTracks": 6000,
+    "afterTracks": 2192,
+    "clips": 8,
+    "verified": true
+  },
+  {
+    "model": "nec_deathmark",
+    "beforeBytes": 6730144,
+    "afterBytes": 6334164,
+    "beforeTracks": 2241,
+    "afterTracks": 891,
+    "clips": 9,
+    "verified": true
+  },
+  {
+    "model": "nec_destroyerhvylok",
+    "beforeBytes": 7442392,
+    "afterBytes": 7094960,
+    "beforeTracks": 1980,
+    "afterTracks": 700,
+    "clips": 10,
+    "verified": true
+  },
+  {
+    "model": "nec_destroyerskorpekh",
+    "beforeBytes": 4456844,
+    "afterBytes": 4213588,
+    "beforeTracks": 1215,
+    "afterTracks": 243,
+    "clips": 9,
+    "verified": true
+  },
+  {
+    "model": "nec_doomstalker",
+    "beforeBytes": 9073028,
+    "afterBytes": 8828660,
+    "beforeTracks": 1134,
+    "afterTracks": 390,
+    "clips": 6,
+    "verified": true
+  },
+  {
+    "model": "nec_immortal",
+    "beforeBytes": 6968904,
+    "afterBytes": 6539484,
+    "beforeTracks": 2280,
+    "afterTracks": 664,
+    "clips": 8,
+    "verified": true
+  },
+  {
+    "model": "nec_lychguard",
+    "beforeBytes": 8592124,
+    "afterBytes": 8191328,
+    "beforeTracks": 2064,
+    "afterTracks": 592,
+    "clips": 8,
+    "verified": true
+  },
+  {
+    "model": "nec_monolith",
+    "beforeBytes": 10418816,
+    "afterBytes": 9967640,
+    "beforeTracks": 1998,
+    "afterTracks": 414,
+    "clips": 9,
+    "verified": true
+  },
+  {
+    "model": "nec_scarabs",
+    "beforeBytes": 1259312,
+    "afterBytes": 1163504,
+    "beforeTracks": 420,
+    "afterTracks": 120,
+    "clips": 4,
+    "verified": true
+  },
+  {
+    "model": "nec_spyder",
+    "beforeBytes": 6160188,
+    "afterBytes": 5797336,
+    "beforeTracks": 1881,
+    "afterTracks": 495,
+    "clips": 11,
+    "verified": true
+  },
+  {
+    "model": "nec_tristalker",
+    "beforeBytes": 10827832,
+    "afterBytes": 10545812,
+    "beforeTracks": 1386,
+    "afterTracks": 315,
+    "clips": 7,
+    "verified": true
+  },
+  {
+    "model": "nec_voiddragon",
+    "beforeBytes": 6882176,
+    "afterBytes": 5813256,
+    "beforeTracks": 6750,
+    "afterTracks": 3240,
+    "clips": 18,
+    "verified": true
+  },
+  {
+    "model": "nec_wraith",
+    "beforeBytes": 9131956,
+    "afterBytes": 8698416,
+    "beforeTracks": 2520,
+    "afterTracks": 966,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "ork_bbosssquiguniq",
+    "beforeBytes": 12973708,
+    "afterBytes": 11282776,
+    "beforeTracks": 9090,
+    "afterTracks": 3105,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "ork_bbossuniq",
+    "beforeBytes": 11086860,
+    "afterBytes": 9043556,
+    "beforeTracks": 10440,
+    "afterTracks": 3560,
+    "clips": 20,
+    "verified": true
+  },
+  {
+    "model": "ork_beastboy",
+    "beforeBytes": 11012084,
+    "afterBytes": 9548444,
+    "beforeTracks": 7434,
+    "afterTracks": 2079,
+    "clips": 21,
+    "verified": true
+  },
+  {
+    "model": "ork_bombsquig",
+    "beforeBytes": 5047844,
+    "afterBytes": 4865560,
+    "beforeTracks": 1080,
+    "afterTracks": 368,
+    "clips": 8,
+    "verified": true
+  },
+  {
+    "model": "ork_choppaboy",
+    "beforeBytes": 7370884,
+    "afterBytes": 5437108,
+    "beforeTracks": 10710,
+    "afterTracks": 4680,
+    "clips": 30,
+    "verified": true
+  },
+  {
+    "model": "ork_deffdread",
+    "beforeBytes": 8185412,
+    "afterBytes": 7296820,
+    "beforeTracks": 4368,
+    "afterTracks": 1014,
+    "clips": 13,
+    "verified": true
+  },
+  {
+    "model": "ork_deffkopta",
+    "beforeBytes": 8888156,
+    "afterBytes": 8167588,
+    "beforeTracks": 3564,
+    "afterTracks": 846,
+    "clips": 9,
+    "verified": true
+  },
+  {
+    "model": "ork_flashgitz",
+    "beforeBytes": 7878140,
+    "afterBytes": 6650512,
+    "beforeTracks": 6426,
+    "afterTracks": 1904,
+    "clips": 17,
+    "verified": true
+  },
+  {
+    "model": "ork_gorkanaut",
+    "beforeBytes": 21457244,
+    "afterBytes": 17928256,
+    "beforeTracks": 15525,
+    "afterTracks": 4853,
+    "clips": 23,
+    "verified": true
+  },
+  {
+    "model": "ork_gretchin",
+    "beforeBytes": 6696496,
+    "afterBytes": 5407660,
+    "beforeTracks": 6240,
+    "afterTracks": 1420,
+    "clips": 20,
+    "verified": true
+  },
+  {
+    "model": "ork_gunwagon",
+    "beforeBytes": 12758464,
+    "afterBytes": 10047180,
+    "beforeTracks": 12180,
+    "afterTracks": 2296,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "ork_meganob",
+    "beforeBytes": 12231860,
+    "afterBytes": 10839816,
+    "beforeTracks": 6768,
+    "afterTracks": 1440,
+    "clips": 16,
+    "verified": true
+  },
+  {
+    "model": "ork_mekboy",
+    "beforeBytes": 11083944,
+    "afterBytes": 9863552,
+    "beforeTracks": 6384,
+    "afterTracks": 1848,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "ork_squighogboy",
+    "beforeBytes": 11366364,
+    "afterBytes": 9194416,
+    "beforeTracks": 12042,
+    "afterTracks": 5058,
+    "clips": 18,
+    "verified": true
+  },
+  {
+    "model": "ork_stormboy",
+    "beforeBytes": 8001680,
+    "afterBytes": 6109592,
+    "beforeTracks": 10530,
+    "afterTracks": 3926,
+    "clips": 26,
+    "verified": true
+  },
+  {
+    "model": "ork_warboss",
+    "beforeBytes": 17329964,
+    "afterBytes": 14269840,
+    "beforeTracks": 15939,
+    "afterTracks": 5775,
+    "clips": 21,
+    "verified": true
+  },
+  {
+    "model": "ork_wurrboybase",
+    "beforeBytes": 6597816,
+    "afterBytes": 5776576,
+    "beforeTracks": 4422,
+    "afterTracks": 1265,
+    "clips": 11,
+    "verified": true
+  },
+  {
+    "model": "ork_wurrboyuniq",
+    "beforeBytes": 5098352,
+    "afterBytes": 4614748,
+    "beforeTracks": 2736,
+    "afterTracks": 848,
+    "clips": 8,
+    "verified": true
+  },
+  {
+    "model": "spm_asintercessor",
+    "beforeBytes": 7789420,
+    "afterBytes": 5760624,
+    "beforeTracks": 10974,
+    "afterTracks": 4092,
+    "clips": 31,
+    "verified": true
+  },
+  {
+    "model": "spm_bladeguard",
+    "beforeBytes": 7563592,
+    "afterBytes": 6253036,
+    "beforeTracks": 7155,
+    "afterTracks": 2535,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "spm_chaplainuniq",
+    "beforeBytes": 8979160,
+    "afterBytes": 8026508,
+    "beforeTracks": 5070,
+    "afterTracks": 1703,
+    "clips": 13,
+    "verified": true
+  },
+  {
+    "model": "spm_chflibruniq",
+    "beforeBytes": 7111612,
+    "afterBytes": 6262796,
+    "beforeTracks": 5004,
+    "afterTracks": 1716,
+    "clips": 12,
+    "verified": true
+  },
+  {
+    "model": "spm_eliminator",
+    "beforeBytes": 7922320,
+    "afterBytes": 6707096,
+    "beforeTracks": 8058,
+    "afterTracks": 3944,
+    "clips": 17,
+    "verified": true
+  },
+  {
+    "model": "spm_eradicator",
+    "beforeBytes": 6758480,
+    "afterBytes": 5831636,
+    "beforeTracks": 5664,
+    "afterTracks": 2544,
+    "clips": 16,
+    "verified": true
+  },
+  {
+    "model": "spm_infiltrator",
+    "beforeBytes": 8870020,
+    "afterBytes": 7865316,
+    "beforeTracks": 5355,
+    "afterTracks": 1700,
+    "clips": 17,
+    "verified": true
+  },
+  {
+    "model": "spm_invictor",
+    "beforeBytes": 9911932,
+    "afterBytes": 8450784,
+    "beforeTracks": 7326,
+    "afterTracks": 2376,
+    "clips": 22,
+    "verified": true
+  },
+  {
+    "model": "spm_outrider",
+    "beforeBytes": 8547928,
+    "afterBytes": 7479952,
+    "beforeTracks": 5220,
+    "afterTracks": 1110,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "spm_phoboscptuniq",
+    "beforeBytes": 8495756,
+    "afterBytes": 6786744,
+    "beforeTracks": 10080,
+    "afterTracks": 3980,
+    "clips": 20,
+    "verified": true
+  },
+  {
+    "model": "spm_termcptuniq",
+    "beforeBytes": 8913668,
+    "afterBytes": 7818968,
+    "beforeTracks": 5550,
+    "afterTracks": 1450,
+    "clips": 10,
+    "verified": true
+  },
+  {
+    "model": "spm_terminator",
+    "beforeBytes": 8486888,
+    "afterBytes": 7256848,
+    "beforeTracks": 6441,
+    "afterTracks": 2052,
+    "clips": 19,
+    "verified": true
+  },
+  {
+    "model": "adm_dunecrawler",
+    "beforeBytes": 9687580,
+    "afterBytes": 9146948,
+    "beforeTracks": 2574,
+    "afterTracks": 517,
+    "clips": 11,
+    "verified": true
+  },
+  {
+    "model": "adm_katabreach",
+    "beforeBytes": 8754024,
+    "afterBytes": 7910044,
+    "beforeTracks": 3696,
+    "afterTracks": 854,
+    "clips": 14,
+    "verified": true
+  },
+  {
+    "model": "adm_katadestroy",
+    "beforeBytes": 7096184,
+    "afterBytes": 6401208,
+    "beforeTracks": 3105,
+    "afterTracks": 840,
+    "clips": 15,
+    "verified": true
+  },
+  {
+    "model": "nec_skorpekhlduniq",
+    "beforeBytes": 9267916,
+    "afterBytes": 8312748,
+    "beforeTracks": 5292,
+    "afterTracks": 1632,
+    "clips": 12,
+    "verified": true
+  },
+  {
+    "model": "spm_dreadnought",
+    "beforeBytes": 9411856,
+    "afterBytes": 7797396,
+    "beforeTracks": 8064,
+    "afterTracks": 2884,
+    "clips": 28,
+    "verified": true
+  },
+  {
+    "model": "spm_gladiator",
+    "beforeBytes": 7164060,
+    "afterBytes": 6979988,
+    "beforeTracks": 828,
+    "afterTracks": 138,
+    "clips": 6,
+    "verified": true
+  },
+  {
+    "model": "spm_gladiator_valiant",
+    "beforeBytes": 7449092,
+    "afterBytes": 7157160,
+    "beforeTracks": 1260,
+    "afterTracks": 138,
+    "clips": 6,
+    "verified": true
+  },
+  {
+    "model": "spm_repulsor",
+    "beforeBytes": 9422072,
+    "afterBytes": 8920040,
+    "beforeTracks": 2178,
+    "afterTracks": 319,
+    "clips": 11,
+    "verified": true
+  }
+]

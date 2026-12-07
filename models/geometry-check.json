@@ -1,0 +1,327 @@
+[
+  {
+    "model": "adm_skorpius",
+    "maxPositionError": 3.687171590271987e-07,
+    "triangleCorners": 165027
+  },
+  {
+    "model": "nec_warrior",
+    "maxPositionError": 1.3867599513162077e-07,
+    "triangleCorners": 68268
+  },
+  {
+    "model": "ork_shootaboy",
+    "maxPositionError": 1.1185139769942509e-07,
+    "triangleCorners": 47670
+  },
+  {
+    "model": "spm_intercessor",
+    "maxPositionError": 1.6195837826415982e-07,
+    "triangleCorners": 47343
+  },
+  {
+    "model": "adm_datasmith",
+    "maxPositionError": 1.890753340560991e-07,
+    "triangleCorners": 160299
+  },
+  {
+    "model": "adm_electropriest",
+    "maxPositionError": 1.0623631685469093e-07,
+    "triangleCorners": 59133
+  },
+  {
+    "model": "adm_ironstrider",
+    "maxPositionError": 4.115636063062311e-07,
+    "triangleCorners": 141048
+  },
+  {
+    "model": "adm_kastelan",
+    "maxPositionError": 2.33426853846197e-07,
+    "triangleCorners": 104988
+  },
+  {
+    "model": "adm_knightcastellan",
+    "maxPositionError": 7.37007697537706e-07,
+    "triangleCorners": 476544
+  },
+  {
+    "model": "adm_sicarian",
+    "maxPositionError": 1.045775965824447e-07,
+    "triangleCorners": 65883
+  },
+  {
+    "model": "adm_skimarshaluniq",
+    "maxPositionError": 1.4430349715155444e-07,
+    "triangleCorners": 126192
+  },
+  {
+    "model": "adm_skiranger",
+    "maxPositionError": 1.1788598364148584e-07,
+    "triangleCorners": 70692
+  },
+  {
+    "model": "adm_skivanguard",
+    "maxPositionError": 1.1879674044479316e-07,
+    "triangleCorners": 60306
+  },
+  {
+    "model": "adm_tchnoarchuniq",
+    "maxPositionError": 1.2100475221821227e-07,
+    "triangleCorners": 118461
+  },
+  {
+    "model": "nec_chronomancuniq",
+    "maxPositionError": 2.3812286187308018e-07,
+    "triangleCorners": 138372
+  },
+  {
+    "model": "nec_deathmark",
+    "maxPositionError": 1.3627377670744067e-07,
+    "triangleCorners": 52293
+  },
+  {
+    "model": "nec_destroyerhvylok",
+    "maxPositionError": 1.8369016707708852e-07,
+    "triangleCorners": 111423
+  },
+  {
+    "model": "nec_destroyerskorpekh",
+    "maxPositionError": 1.890863474685034e-07,
+    "triangleCorners": 64743
+  },
+  {
+    "model": "nec_doomstalker",
+    "maxPositionError": 7.396502113010683e-07,
+    "triangleCorners": 130368
+  },
+  {
+    "model": "nec_immortal",
+    "maxPositionError": 1.8961087588920122e-07,
+    "triangleCorners": 53091
+  },
+  {
+    "model": "nec_lychguard",
+    "maxPositionError": 1.975408734367079e-07,
+    "triangleCorners": 67488
+  },
+  {
+    "model": "nec_monolith",
+    "maxPositionError": 7.841566880273376e-07,
+    "triangleCorners": 282288
+  },
+  {
+    "model": "nec_scarabs",
+    "maxPositionError": 1.1917535935879187e-07,
+    "triangleCorners": 32949
+  },
+  {
+    "model": "nec_spyder",
+    "maxPositionError": 1.763389092523937e-07,
+    "triangleCorners": 102528
+  },
+  {
+    "model": "nec_tristalker",
+    "maxPositionError": 3.892235387326082e-07,
+    "triangleCorners": 178716
+  },
+  {
+    "model": "nec_voiddragon",
+    "maxPositionError": 4.983041748118922e-07,
+    "triangleCorners": 53001
+  },
+  {
+    "model": "nec_wraith",
+    "maxPositionError": 4.1933361405455116e-07,
+    "triangleCorners": 115776
+  },
+  {
+    "model": "ork_bbosssquiguniq",
+    "maxPositionError": 4.4909059759845604e-07,
+    "triangleCorners": 236382
+  },
+  {
+    "model": "ork_bbossuniq",
+    "maxPositionError": 2.2569735458333184e-07,
+    "triangleCorners": 134598
+  },
+  {
+    "model": "ork_beastboy",
+    "maxPositionError": 1.9390899774762715e-07,
+    "triangleCorners": 92433
+  },
+  {
+    "model": "ork_bombsquig",
+    "maxPositionError": 9.60734911625849e-08,
+    "triangleCorners": 31047
+  },
+  {
+    "model": "ork_choppaboy",
+    "maxPositionError": 1.1669534583091945e-07,
+    "triangleCorners": 43488
+  },
+  {
+    "model": "ork_deffdread",
+    "maxPositionError": 3.616580022125504e-07,
+    "triangleCorners": 157500
+  },
+  {
+    "model": "ork_deffkopta",
+    "maxPositionError": 8.093583332424714e-07,
+    "triangleCorners": 104847
+  },
+  {
+    "model": "ork_flashgitz",
+    "maxPositionError": 1.1982774061891632e-07,
+    "triangleCorners": 133677
+  },
+  {
+    "model": "ork_gorkanaut",
+    "maxPositionError": 8.661678876364931e-07,
+    "triangleCorners": 380370
+  },
+  {
+    "model": "ork_gretchin",
+    "maxPositionError": 5.215250586942943e-08,
+    "triangleCorners": 20256
+  },
+  {
+    "model": "ork_gunwagon",
+    "maxPositionError": 9.111982297582699e-07,
+    "triangleCorners": 282474
+  },
+  {
+    "model": "ork_meganob",
+    "maxPositionError": 2.267981056292001e-07,
+    "triangleCorners": 170892
+  },
+  {
+    "model": "ork_mekboy",
+    "maxPositionError": 1.191451177717795e-07,
+    "triangleCorners": 93450
+  },
+  {
+    "model": "ork_squighogboy",
+    "maxPositionError": 2.45637371332208e-07,
+    "triangleCorners": 117714
+  },
+  {
+    "model": "ork_stormboy",
+    "maxPositionError": 1.1916640962894576e-07,
+    "triangleCorners": 92853
+  },
+  {
+    "model": "ork_warboss",
+    "maxPositionError": 3.748331609543243e-07,
+    "triangleCorners": 247602
+  },
+  {
+    "model": "ork_wurrboybase",
+    "maxPositionError": 1.800755558001299e-07,
+    "triangleCorners": 86895
+  },
+  {
+    "model": "ork_wurrboyuniq",
+    "maxPositionError": 1.5609908210478807e-07,
+    "triangleCorners": 78240
+  },
+  {
+    "model": "spm_asintercessor",
+    "maxPositionError": 1.784689547257301e-07,
+    "triangleCorners": 47199
+  },
+  {
+    "model": "spm_bladeguard",
+    "maxPositionError": 1.6925207191320624e-07,
+    "triangleCorners": 93726
+  },
+  {
+    "model": "spm_chaplainuniq",
+    "maxPositionError": 1.7558519571636566e-07,
+    "triangleCorners": 162489
+  },
+  {
+    "model": "spm_chflibruniq",
+    "maxPositionError": 1.908159896757411e-07,
+    "triangleCorners": 96294
+  },
+  {
+    "model": "spm_eliminator",
+    "maxPositionError": 1.8572834381558323e-07,
+    "triangleCorners": 68157
+  },
+  {
+    "model": "spm_eradicator",
+    "maxPositionError": 1.5843557843453482e-07,
+    "triangleCorners": 61392
+  },
+  {
+    "model": "spm_infiltrator",
+    "maxPositionError": 1.762726475895704e-07,
+    "triangleCorners": 47895
+  },
+  {
+    "model": "spm_invictor",
+    "maxPositionError": 3.73360765415498e-07,
+    "triangleCorners": 191628
+  },
+  {
+    "model": "spm_outrider",
+    "maxPositionError": 1.1917201758748774e-07,
+    "triangleCorners": 106038
+  },
+  {
+    "model": "spm_phoboscptuniq",
+    "maxPositionError": 1.8291743719700548e-07,
+    "triangleCorners": 77958
+  },
+  {
+    "model": "spm_termcptuniq",
+    "maxPositionError": 1.9307817167302233e-07,
+    "triangleCorners": 97590
+  },
+  {
+    "model": "spm_terminator",
+    "maxPositionError": 1.1917372555458883e-07,
+    "triangleCorners": 68385
+  },
+  {
+    "model": "adm_dunecrawler",
+    "maxPositionError": 2.3841516849643085e-07,
+    "triangleCorners": 126387
+  },
+  {
+    "model": "adm_katabreach",
+    "maxPositionError": 1.8012247871013187e-07,
+    "triangleCorners": 145161
+  },
+  {
+    "model": "adm_katadestroy",
+    "maxPositionError": 1.7380810879430442e-07,
+    "triangleCorners": 116880
+  },
+  {
+    "model": "nec_skorpekhlduniq",
+    "maxPositionError": 2.5968446326629646e-07,
+    "triangleCorners": 108150
+  },
+  {
+    "model": "spm_dreadnought",
+    "maxPositionError": 2.3832024531600382e-07,
+    "triangleCorners": 174666
+  },
+  {
+    "model": "spm_gladiator",
+    "maxPositionError": 4.6944211717914186e-07,
+    "triangleCorners": 170208
+  },
+  {
+    "model": "spm_gladiator_valiant",
+    "maxPositionError": 4.6944211717914186e-07,
+    "triangleCorners": 185052
+  },
+  {
+    "model": "spm_repulsor",
+    "maxPositionError": 4.7491528576415476e-07,
+    "triangleCorners": 227361
+  }
+]
