@@ -2,124 +2,71 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
 <title>Dawn of War IV Field Manual</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="v2.css?v=5">
+<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="tools.css?v=30">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="vendor/model-viewer.min.js"></script>
 <script type="module" src="model-animations.js"></script>
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="#home" aria-label="Dawn of War IV Field Manual, home"><img src="img/faction/FACTIONSYMBOL_IMP_M.png" alt=""><span><b>Field Manual</b><small>Dawn of War IV</small></span></a>
+  <a class="brand" href="#home" data-nav="home" aria-label="Dawn of War IV Field Manual, home"><img src="img/faction/FACTIONSYMBOL_IMP_M.png" alt=""><span><b>Field Manual</b><small>Dawn of War IV</small></span></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#play" data-v="play">Play</a><a href="#roster" data-v="roster">Roster</a><a href="#duel" data-v="duel">Duel</a><a href="#matrix" data-v="matrix">Kill matrix</a><a href="#charts" data-v="charts">Charts</a><a href="#economy" data-v="economy">Economy</a><a href="#maps" data-v="maps">Maps</a><a href="#rules" data-v="rules">Rules</a><a href="#codex" data-v="codex">Codex</a>
+    <a href="#roster" data-nav="roster">Roster</a><a href="#upgrades" data-nav="upgrades">Upgrades</a><a href="#duel" data-nav="duel">Duel</a><a href="#matrix" data-nav="matrix">Kill matrix</a><a href="#charts" data-nav="charts">Charts</a><a href="#economy" data-nav="economy">Economy</a><a href="#maps" data-nav="maps">Maps</a><a href="#rules" data-nav="rules">Rules</a><a href="#codex" data-nav="codex">Codex</a><a href="#play" data-nav="play">Play</a>
   </nav>
-  <button class="find" id="find" aria-label="Search units, maps and the codex"><span>Search everything</span><kbd>/</kbd></button>
+  <button class="find" id="find" aria-label="Search squads, upgrades, maps and the codex"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 5 5"/></svg><span>Search</span><kbd>/</kbd></button>
   <div class="stamp" id="stamp"></div>
 </header>
 
 <main>
 <section class="view" id="v-home"></section>
-
-<section class="view" id="v-roster">
-  <div class="ph"><span class="eyebrow" id="ros-eye">Roster</span><h1>The Roster</h1><p>Every squad and commander in skirmish and multiplayer. Open one for its 3D model, weapons, upgrades and what kills it. Pin up to four with the + on a card to compare them side by side.</p></div>
-  <div class="tools" id="ros-tools"></div>
-  <div id="ros-out"></div>
-</section>
-
+<section class="view" id="v-roster"></section>
 <section class="view" id="v-faction"></section>
+<section class="view" id="v-unit"></section>
+<section class="view" id="v-upgrades"></section>
 <section class="view" id="v-compare"></section>
-
-<section class="view" id="v-duel">
-  <div class="ph"><span class="eyebrow">Duel simulator</span><h1>Duel</h1><p>Pick two squads. The page runs the game's damage order (armour against each weapon's AP, class bonuses, invulnerable saves, hit chance, the melee-specialist rule and the 10% minimum) and shows who drops first.</p></div>
-  <div class="tools"><span class="seg" id="mode"><button data-m="best">Each at its best</button><button data-m="R">Shooting only</button><button data-m="M">Melee only</button></span><span class="sp"></span><button class="chip" id="swap">Swap sides</button><a class="chip" id="duel-mx" href="#matrix">See the whole kill matrix</a></div>
-  <div class="duel" id="duel"></div>
-  <div class="two">
-    <div><h3 class="lab" id="ansT"></h3><div class="tw" id="answers"></div></div>
-    <div><h3 class="lab" id="preyT"></h3><div class="tw" id="prey"></div></div>
-  </div>
-  <p class="note" style="margin-top:16px">Estimates from full-strength squads. Abilities, upgrades, veterancy, reinforcement and Necron reanimation are left out, and squads lose damage as models die, so real fights run longer. Cover is treated as hit from its protected side.</p>
-</section>
-
-<section class="view" id="v-matrix">
-  <div class="ph"><span class="eyebrow">Engagement table</span><h1>Kill matrix</h1><p>Every squad in one army against every squad in another. Rows attack, columns defend. Click a cell to open that fight in the duel simulator.</p></div>
-  <div class="tools" id="km-tools"></div>
-  <div class="mxwrap"><table class="kill" id="km"></table></div>
-  <p class="note" id="km-note" style="margin-top:12px"></p>
-</section>
-
-<section class="view" id="v-charts">
-  <div class="ph"><span class="eyebrow">Value charts</span><h1>Charts</h1><p>Every squad plotted on what it costs against what it gives. Squads above the dashed line are bargains on that measure. An income-second is one second of base income (310 Requisition, 15 Power or 24.6 Dominion a minute), which puts all four factions on one cost scale.</p></div>
-  <div class="tools" id="ch-tools"></div>
-  <div class="chartbox"><div id="scatter"></div></div>
-</section>
-
-<section class="view" id="v-economy">
-  <div class="ph"><span class="eyebrow">Income calculator</span><h1>Economy</h1><p>Click the points and nodes you hold to see what you earn a minute and what is worth buying next.</p></div>
-  <div class="tools" id="eco-top"></div>
-  <div class="eco">
-    <div class="panel" id="eco-board"></div>
-    <div><div class="eco-out" id="eco-out"></div><h3 class="lab" style="margin:22px 0 8px">What to do next</h3><div id="eco-next"></div></div>
-  </div>
-  <h3 class="lab" style="margin:26px 0 10px">Worth remembering</h3>
-  <div class="facts" id="eco-facts"></div>
-  <details class="ref"><summary>Reference tables</summary>
-    <div class="two" style="margin-top:14px">
-      <div><h3 class="lab">Diminishing returns</h3><div class="tw" id="taxt"></div></div>
-      <div><h3 class="lab">What a point pays (whole team, per minute)</h3><div class="tw" id="pointt"></div></div>
-    </div>
-    <div class="two" style="margin-top:20px">
-      <div><h3 class="lab">Command Points in skirmish and multiplayer</h3><div class="tw" id="cpt"></div></div>
-      <div><h3 class="lab">Ork Waaagh! meter</h3><div class="tw" id="wt"></div><h3 class="lab" style="margin-top:18px">Start and refunds</h3><div class="tw" id="startt"></div></div>
-    </div>
-  </details>
-</section>
-
-<section class="view" id="v-maps">
-  <div class="ph"><span class="eyebrow">Battlefields</span><h1>Maps</h1><p>Every battlefield from above: where you cannot walk, what blocks line of sight, and where the starts, points, cover and garrisons are. Drag to move, scroll or pinch to zoom.</p></div>
-  <div class="tools"><span id="mchips" class="tools" style="margin:0"></span></div>
-  <div id="mx" class="mx" hidden>
-    <div class="mx-stage"><div id="mx-canvas"></div><div id="mx-tip" class="mx-tip" hidden></div><div id="mx-load" class="mx-load">Loading map</div>
-      <div class="mx-ctl"><span id="mx-base"></span><button class="chip" data-mxreset>Reset view</button></div></div>
-    <aside class="mx-side"><div id="mx-info"></div>
-      <h3 class="lab" style="margin:16px 0 8px">Show</h3><div id="mx-layers" class="mx-layers"></div>
-      <div id="mx-legend"></div></aside>
-  </div>
-  <div id="mcards" class="mcards"></div>
-  <h3 class="lab" style="margin:30px 0 6px">Multiplayer maps compared</h3>
-  <p class="note" style="margin:0 0 10px">Each map plays one mode only. The Necron column is the share of the map your Power Matrix must cover to reach the 100 Dominion a minute cap.</p>
-  <div class="tools"><label class="inl">Sort <select id="msort"><option value="name">Name</option><option value="area">Size</option><option value="req">Requisition points</option><option value="pow">Power nodes</option><option value="perp">Points per player</option><option value="domcov">Necron coverage needed</option></select></label></div>
-  <div class="tw" id="mapt"></div>
-</section>
-
+<section class="view" id="v-duel"></section>
+<section class="view" id="v-matrix"></section>
+<section class="view" id="v-charts"></section>
+<section class="view" id="v-economy"></section>
+<section class="view" id="v-maps"></section>
 <section class="view" id="v-play"></section>
-
-<section class="view" id="v-rules">
-  <div class="ph"><span class="eyebrow">Rules of engagement</span><h1>Rules of thumb</h1><p>The numbers worth knowing by heart. The Codex has the longer explanations.</p></div>
-  <div class="facts" id="facts" style="margin-bottom:30px"></div>
-  <h3 class="lab">Damage that gets through, by armour and AP</h3>
-  <p class="note" style="margin:0 0 12px">Each point of armour above the weapon's AP removes 8% of the damage. AP at or above the armour does full damage. Armour and AP both stop at 10, so armour alone never cuts more than 80%.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div class="tw"><table class="matrix" id="matrix"></table></div><div class="mread" id="mread"></div></div>
-  <h3 class="lab" style="margin-top:30px">Weapons that can miss</h3>
-  <p class="note" style="margin:0 0 10px">Most weapons always hit. These roll to hit, with one chance against infantry and another against vehicles, walkers and bikes. A miss deals nothing to the target.</p>
-  <div class="tw" id="misst"></div>
-  <h3 class="lab" style="margin-top:30px">Who has which armour</h3>
-  <div class="tw" id="armourlist"></div>
-</section>
-
+<section class="view" id="v-rules"></section>
 <section class="view" id="v-codex"></section>
 </main>
 
-<dialog id="sheet" aria-label="Unit datasheet"></dialog>
-<dialog id="pal" aria-label="Search"><div class="pal"><input type="text" id="pal-q" placeholder="Search squads, maps, rules…" autocomplete="off" spellcheck="false" aria-label="Search"><div class="pal-list" id="pal-list"></div><div class="pal-foot"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></div></div></dialog>
+<nav class="tabs" aria-label="Sections">
+  <a href="#roster" data-nav="roster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.800-1.400 8-4.500 8-9V6z"/></svg><span>Roster</span></a>
+  <a href="#upgrades" data-nav="upgrades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 10l6-6 6 6M5 20h14"/></svg><span>Upgrades</span></a>
+  <a href="#duel" data-nav="duel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 9 9M4 4v4M4 4h4M20 4l-9 9M20 4v4M20 4h-4M6 16l3 3M18 16l-3 3M5 20l2-2M19 20l-2-2"/></svg><span>Duel</span></a>
+  <a href="#matrix" data-nav="matrix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.500h16M4 14.500h16M9.500 4v16M14.500 4v16"/></svg><span>Matrix</span></a>
+  <button id="more-btn" data-nav="more" aria-haspopup="true" aria-controls="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>More</span></button>
+</nav>
+<div id="more" class="more" hidden>
+  <a href="#play"><b>Play</b><span>Build orders and counters for a match</span></a>
+  <a href="#charts"><b>Charts</b><span>Cost against value</span></a>
+  <a href="#economy"><b>Economy</b><span>Income calculator</span></a>
+  <a href="#maps"><b>Maps</b><span>Every battlefield from above</span></a>
+  <a href="#rules"><b>Rules</b><span>The numbers worth knowing</span></a>
+  <a href="#codex"><b>Codex</b><span>The written reference</span></a>
+  <a href="#compare"><b>Compare</b><span>Pinned squads side by side</span></a>
+  <a href="#home"><b>Home</b><span>Factions and records</span></a>
+</div>
+
+<dialog id="pal" aria-label="Search"><div class="pal"><input type="text" id="pal-q" placeholder="Search squads, upgrades, maps, rules…" autocomplete="off" spellcheck="false" aria-label="Search"><div class="pal-list" id="pal-list"></div><div class="pal-foot"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></div></div></dialog>
 <div id="tray" hidden></div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="js/core.js?v=5"></script>
-<script src="js/views.js?v=5"></script>
-<script src="js/tools.js?v=5"></script>
-<script src="js/play.js?v=5"></script>
+<script src="js/engine.js?v=30"></script>
+<script src="js/ui.js?v=30"></script>
+<script src="js/units.js?v=30"></script>
+<script src="js/fight.js?v=30"></script>
+<script src="js/tools.js?v=30"></script>
+<script src="js/play.js?v=30"></script>
+<script src="js/boot.js?v=30"></script>
 </body>
 </html>

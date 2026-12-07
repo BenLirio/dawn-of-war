@@ -1,6 +1,7 @@
-/* Play: a companion tab to keep open during a match. Build order against a match clock, counters, key numbers.
+/* Field Manual V3. Play: a companion tab to keep open during a match. Build order against a match clock, counters, key numbers.
    Build orders are copied from the wiki's faction pages (see each build's `src`); none is verified in replays. */
 'use strict';
+(() => {
 
 const BUILDS = {
   spm: [
@@ -82,11 +83,12 @@ async function pWake(on) {
 
 VIEWS.play = () => {
   if (!F[P.me]) P.me = 'spm'; if (!F[P.foe]) P.foe = 'ork';
+  if (!['build', 'counters', 'numbers'].includes(P.tab)) P.tab = 'build';
   setTheme(P.me);
-  const side = (k, cur) => FK.map(f => `<button class="chip pf" data-p${k}="${f}" aria-pressed="${f === cur}" data-fc="${f}" title="${F[f].name}"><img src="${sym(f)}" alt=""><span>${F[f].name}</span></button>`).join('');
+  const side = (k, sel) => FK.map(f => `<button class="chip play-f" data-p${k}="${f}" aria-pressed="${f === sel}" data-fc="${f}" title="${F[f].name}"><img src="${sym(f)}" alt=""><span>${F[f].short}</span></button>`).join('');
   $('#v-play').innerHTML = `
   <div class="ph play-h"><span class="eyebrow">War room · keep this open while you play</span><h1>Play</h1></div>
-  <div class="play-setup"><span class="lbl">You</span><div class="pfs">${side('me', P.me)}</div><span class="lbl">Enemy</span><div class="pfs">${side('foe', P.foe)}</div></div>
+  <div class="play-setup"><span class="play-l">You</span><div class="play-fs">${side('me', P.me)}</div><span class="play-l">Enemy</span><div class="play-fs">${side('foe', P.foe)}</div></div>
   <div class="play-dock">
     <div class="seg play-tabs">${[['build', 'Build order'], ['counters', 'Counters'], ['numbers', 'Numbers']].map(([k, l]) => `<button data-ptab="${k}" aria-pressed="${P.tab === k}">${l}</button>`).join('')}</div>
     <div class="play-clock"><b id="p-time">0:00</b><span id="p-next"></span><button class="btn" data-pclock="toggle" id="p-go">Start</button><button class="btn ghost" data-pclock="reset">Reset</button></div>
@@ -104,31 +106,32 @@ function pBody() {
     el.innerHTML = `
     <div class="play-pick"><select id="p-build" aria-label="Build order">${bs.map((x, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
     <p class="note play-src">${esc(b.src)} ${b.page ? `<a href="#codex/${b.page}">Source notes</a>` : ''}</p>
-    ${b.steps.length ? `<ol class="steps">${b.steps.map(([t, a, c], n) => { const u = pUnitFor(a); return `<li class="step${done.includes(n) ? ' done' : ''}" data-pstep="${n}" data-t="${pSecs(t) ?? ''}" role="checkbox" aria-checked="${done.includes(n)}" tabindex="0">
+    ${b.steps.length ? `<ol class="play-steps">${b.steps.map(([t, a, c], n) => { const u = pUnitFor(a); return `<li class="play-step${done.includes(n) ? ' done' : ''}" data-pstep="${n}" data-t="${pSecs(t) ?? ''}" role="checkbox" aria-checked="${done.includes(n)}" tabindex="0">
       <span class="st">${t || '<i>then</i>'}</span>${u ? `<img src="${sq(u)}" alt="">` : '<span class="dot"></span>'}<span class="sa"><b>${esc(a)}</b>${c ? `<small>${esc(c)}</small>` : ''}</span><span class="sc" aria-hidden="true"></span></li>`; }).join('')}</ol>` : '<p class="note">No steps yet. Add your own below.</p>'}
     ${b.custom ? `<div class="play-edit"><h3 class="lab">Edit my build</h3><textarea id="p-custom" rows="8" placeholder="One step per line. Start a line with a time to put it on the clock:&#10;0:00 Chapel Barracks&#10;0:35 Intercessors&#10;Capture a Power node">${esc(P.custom[P.me] || '')}</textarea><button class="btn" data-psave>Save steps</button></div>` : ''}
     <p class="note">Tap a step to tick it off. With the clock running, the next timed step is marked and the phone buzzes when its time comes (where the browser allows it). Published timings assume nobody attacks you, and none of these builds has been checked against replays.</p>`;
     pLast = -1;
   } else if (P.tab === 'counters') {
-    const mine = U.filter(u => u.f === P.me), foes = U.filter(u => u.f === P.foe);
-    el.innerHTML = `<p class="note">For each ${esc(F[P.foe].name)} squad: your squads that trade best against it for their cost (the third is your best early squad), and your worst match-up. Estimates from the duel model with full squads and no abilities or upgrades. Tap an answer to open the fight.</p>
-    <div class="ctr">${foes.map(e => {
+    const mine = U.filter(u => u.f === P.me).map(u => cur(u)), foes = U.filter(u => u.f === P.foe).map(u => cur(u));
+    const kitTxt = { stock: 'Both sides as built, with no upgrades.', best: 'Both sides with their strongest wargear and every squad-size upgrade; your costs include those upgrades.', mine: 'Both sides with the loadouts you saved on their pages; squads you have not saved are as built.' }[S.kit];
+    el.innerHTML = `<div class="tools">${kitSeg()}</div><p class="note">For each ${esc(F[P.foe].name)} squad: your squads that trade best against it for their cost (the third is your best early squad), and your worst match-up. Estimates from the duel model with full squads and no abilities. ${kitTxt} Tap an answer to open the fight.</p>
+    <div class="play-ctr">${foes.map(e => {
       // trade ratio: enemy value destroyed per second against your value lost per second. Above 1 you come out ahead.
-      const rows = mine.map(m => { const k = ttk(m, e, 'best'), d = ttk(e, m, 'best'); return { m, k, d, r: isFinite(k) ? (Math.max(e.secs, 1) * (isFinite(d) ? d : 1e6)) / (Math.max(m.secs, 1) * k) : 0 }; }).filter(x => x.r > 0).sort((a, b) => b.r - a.r);
-      const ans = rows.filter(x => !x.m.hero).slice(0, 2), early = rows.find(x => !x.m.hero && x.m.phase === 'Early' && !ans.includes(x)); if (early) ans.push(early);
-      const bad = rows.filter(x => !x.m.hero && x.d < x.k).pop();
-      return `<div class="ctr-c" data-fc="${P.foe}"><a class="ctr-e" href="#unit/${e.id}"><img src="${sq(e)}" alt="" loading="lazy"><span><b>${esc(e.name)}</b><small>${fmt(e.hp)} HP · armour ${fmt(e.armour)}${e.inv ? ` · ${fmt(e.inv)}% save` : ''} · ${esc(CLS[e.cls] || e.cls)}</small></span></a>
-      <div class="ctr-a" data-fc="${P.me}">${ans.length ? ans.map(({ m, k, d }) => `<a href="#duel/${m.id}/${e.id}"><img src="${sq(m)}" alt="" loading="lazy"><span><b>${esc(m.name)}${m.phase === 'Early' ? ' <i>early</i>' : ''}</b><small>kills it in ${mmss(k)} · ${k <= d ? 'wins the duel' : 'loses one on one, ' + mmss(d)}</small></span></a>`).join('') : '<span class="note">Nothing of yours can hurt it.</span>'}</div>
-      ${bad ? `<p class="ctr-w">Do not send <b>${esc(bad.m.name)}</b>: dies in ${mmss(bad.d)}, needs ${mmss(bad.k)} to kill it</p>` : ''}</div>`; }).join('')}</div>`;
+      const rows = mine.map(m => { const k = Engine.ttk(m, e, 'best'), d = Engine.ttk(e, m, 'best'); return { m, k, d, r: isFinite(k) ? (Math.max(e.secs, 1) * (isFinite(d) ? d : 1e6)) / (Math.max(m.secs, 1) * k) : 0 }; }).filter(x => x.r > 0).sort((a, b) => b.r - a.r);
+      const ans = rows.filter(x => !x.m.u.hero).slice(0, 2), early = rows.find(x => !x.m.u.hero && x.m.u.phase === 'Early' && !ans.includes(x)); if (early) ans.push(early);
+      const bad = rows.filter(x => !x.m.u.hero && x.d < x.k).pop();
+      return `<div class="play-c" data-fc="${P.foe}"><a class="play-e" href="#unit/${e.id}${e.enc ? '/' + e.enc : ''}"><img src="${sq(e.u)}" alt="" loading="lazy"><span><b>${esc(e.u.name)}</b><small>${fmt(e.hp)} HP · armour ${fmt(e.armour)}${e.inv ? ` · ${fmt(e.inv)}% save` : ''} · ${esc(CLS[e.cls] || e.cls)}</small></span></a>
+      <div class="play-a" data-fc="${P.me}">${ans.length ? ans.map(({ m, k, d }) => `<a href="#duel/${m.id}/${e.id}"><img src="${sq(m.u)}" alt="" loading="lazy"><span><b>${esc(m.u.name)}${m.u.phase === 'Early' ? ' <i>early</i>' : ''}</b><small>kills it in ${mmss(k)} · ${k <= d ? 'wins the duel' : 'loses one on one, ' + mmss(d)}</small></span></a>`).join('') : '<span class="note">Nothing of yours can hurt it.</span>'}</div>
+      ${bad ? `<p class="play-w">Do not send <b>${esc(bad.m.u.name)}</b>: dies in ${mmss(bad.d)}, needs ${mmss(bad.k)} to kill it</p>` : ''}</div>`; }).join('')}</div>`;
   } else {
     const e = PLAY_ECO[P.me], fact = (b, s) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`;
     el.innerHTML = `
     <h3 class="lab">Your economy · ${esc(F[P.me].name)}</h3>
-    <div class="facts pn">${fact('Start', e.start)}${fact('HQ a minute', e.hq + '. Never taxed.')}${fact('Bare point', P.me === 'nec' ? '+4 Dominion a minute' : '+65 Req a minute')}${fact(e.post + ' I', e.posts[0] + '. Point pays ' + (P.me === 'nec' ? '6 Dominion' : '130 Req') + '.')}${fact(e.post + ' II', e.posts[1] + '. Pays ' + (P.me === 'nec' ? '8' : '195') + '.')}${fact(e.post + ' III', e.posts[2] + '. Pays ' + (P.me === 'nec' ? '10' : '260') + '.')}${fact('Power node', '+15 Power a minute, +10 for each generator, up to three.')}${fact('Generator', e.gen)}${e.extra ? fact(e.extra[0], e.extra[1]) : ''}</div>
+    <div class="facts play-n">${fact('Start', e.start)}${fact('HQ a minute', e.hq + '. Never taxed.')}${fact('Bare point', P.me === 'nec' ? '+4 Dominion a minute' : '+65 Req a minute')}${fact(e.post + ' I', e.posts[0] + '. Point pays ' + (P.me === 'nec' ? '6 Dominion' : '130 Req') + '.')}${fact(e.post + ' II', e.posts[1] + '. Pays ' + (P.me === 'nec' ? '8' : '195') + '.')}${fact(e.post + ' III', e.posts[2] + '. Pays ' + (P.me === 'nec' ? '10' : '260') + '.')}${fact('Power node', '+15 Power a minute, +10 for each generator, up to three.')}${fact('Generator', e.gen)}${e.extra ? fact(e.extra[0], e.extra[1]) : ''}</div>
     <h3 class="lab">Income tax on points</h3>
-    <div class="facts pn">${fact('First 300', 'Req a minute from points is kept in full.')}${fact('300 to 500', 'you keep 90%.')}${fact('500 to 800', 'you keep 67%.')}${fact('Over 800', 'you keep 34%.')}${fact('Power', 'Full up to 90 a minute, then 90%, 70% and 50% past 120.')}${fact('Upkeep', 'Every squad alive costs supply each minute. Income never drops below 50 Req.')}</div>
+    <div class="facts play-n">${fact('First 300', 'Req a minute from points is kept in full.')}${fact('300 to 500', 'you keep 90%.')}${fact('500 to 800', 'you keep 67%.')}${fact('Over 800', 'you keep 34%.')}${fact('Power', 'Full up to 90 a minute, then 90%, 70% and 50% past 120.')}${fact('Upkeep', 'Every squad alive costs supply each minute. Income never drops below 50 Req.')}</div>
     <h3 class="lab">In a fight</h3>
-    <div class="facts pn">${fact('−8% a point', 'of armour above the weapon\'s AP. Every hit still does 10%.')}${fact('×0.7 moving', 'Most ranged weapons lose 30% on the move.')}${fact('×0.7 into melee', 'Shooting a squad that is locked in melee.')}${fact('−30% retreating', 'Damage taken while retreating.')}${fact('Cover 50 / 50', 'Ranged damage is split with the cover piece. Flamers and grenades mostly ignore it.')}${fact('15 s', 'to capture a point or node. Allies do not speed it up.')}${fact('25% or 50% back', 'of a wiped squad\'s cost, on the Medium or High Refund setting. Check the lobby.')}${fact('Veterancy', '10 levels, +10% max HP each.')}</div>
+    <div class="facts play-n">${fact('−8% a point', 'of armour above the weapon\'s AP. Every hit still does 10%.')}${fact('×0.7 moving', 'Most ranged weapons lose 30% on the move.')}${fact('×0.7 into melee', 'Shooting a squad that is locked in melee.')}${fact('−30% retreating', 'Damage taken while retreating.')}${fact('Cover 50 / 50', 'Ranged damage is split with the cover piece. Flamers and grenades mostly ignore it.')}${fact('15 s', 'to capture a point or node. Allies do not speed it up.')}${fact('25% or 50% back', 'of a wiped squad\'s cost, on the Medium or High Refund setting. Check the lobby.')}${fact('Veterancy', '10 levels, +10% max HP each.')}</div>
     <p class="note">Game data, patch ${esc(D.patch)}. Full working in <a href="#rules">Rules</a>, <a href="#economy">Economy</a> and the <a href="#codex/mechanics-economy">Codex</a>.</p>`;
   }
 }
@@ -137,7 +140,7 @@ function pTick(force) {
   const t = pNow(), time = $('#p-time'); if (!time) return;
   time.textContent = pClock(t); $('#p-go').textContent = P.clock.run ? 'Pause' : t > 0 ? 'Resume' : 'Start';
   $('.play-clock').classList.toggle('run', P.clock.run);
-  const steps = $$('#p-body .step'); let next = null, idx = -1;
+  const steps = $$('#p-body .play-step'); let next = null, idx = -1;
   steps.forEach((li, n) => { const st = li.dataset.t === '' ? null : +li.dataset.t, due = st != null && st <= t; li.classList.toggle('due', due && !li.classList.contains('done')); li.classList.remove('next');
     if (st != null && st > t && !next && !li.classList.contains('done')) { next = li; idx = n; } });
   const nx = $('#p-next');
@@ -154,11 +157,12 @@ document.addEventListener('click', e => {
   if (b.dataset.pme) { P.me = b.dataset.pme; pSave(); VIEWS.play(); return; }
   if (b.dataset.pfoe) { P.foe = b.dataset.pfoe; pSave(); VIEWS.play(); return; }
   if (b.dataset.ptab) { P.tab = b.dataset.ptab; pSave(); $$('[data-ptab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.ptab === P.tab)); pBody(); pTick(true); return; }
-  if (b.dataset.pstep != null && b.matches('.step')) { const key = P.me + ':' + Math.min(P.build[P.me] || 0, pBuilds().length - 1), n = +b.dataset.pstep, d = new Set(P.done[key] || []); d.has(n) ? d.delete(n) : d.add(n); P.done[key] = [...d]; pSave(); b.classList.toggle('done', d.has(n)); b.setAttribute('aria-checked', d.has(n)); pTick(true); return; }
+  if (b.dataset.pstep != null && b.matches('.play-step')) { const key = P.me + ':' + Math.min(P.build[P.me] || 0, pBuilds().length - 1), n = +b.dataset.pstep, d = new Set(P.done[key] || []); d.has(n) ? d.delete(n) : d.add(n); P.done[key] = [...d]; pSave(); b.classList.toggle('done', d.has(n)); b.setAttribute('aria-checked', d.has(n)); pTick(true); return; }
   if (b.dataset.pclock === 'toggle') { if (P.clock.run) { P.clock.base = pNow(); P.clock.run = false; pWake(false); } else { P.clock.at = Date.now(); P.clock.run = true; pWake(true); } pSave(); pTick(true); return; }
   if (b.dataset.pclock === 'reset') { P.clock = { run: false, base: 0, at: 0 }; P.done = {}; pWake(false); pSave(); pBody(); pTick(true); return; }
   if (b.dataset.psave != null) { P.custom[P.me] = $('#p-custom').value; pSave(); pBody(); pTick(true); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'p-build') { P.build[P.me] = +e.target.value; pSave(); pBody(); pTick(true); } });
-document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches && e.target.matches('.step')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.matches && e.target.matches('.play-step')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.view === 'play' && P.clock.run) pWake(true); });
+})();
