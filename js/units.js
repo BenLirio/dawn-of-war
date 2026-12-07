@@ -117,7 +117,7 @@ VIEWS.faction = args => {
   <div class="facts three">${[[troops.length, 'squads, plus ' + plural(heroes.length, 'commander')], [fmt(avg('hp')), 'average squad HP'], [avg('armour').toFixed(1), 'average armour, out of 10'],
     [mmss(avg('secs')), 'of base income buys the average squad'], [esc(top('hp').name), 'toughest squad, ' + fmt(top('hp').hp) + ' HP'], [esc(top('dps').name), 'hardest hitter, ' + fmt(top('dps').dps) + ' damage a second']]
     .map(x => `<div class="fact"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
-  ${wf && wf.points.length ? `<h3 class="lab">Doctrine</h3><ul class="doct">${wf.points.slice(0, 6).map(p => `<li>${p}</li>`).join('')}</ul>` : ''}
+  ${wf && wf.points.length ? `<h3 class="lab">Doctrine</h3><ul class="doct">${wf.points.map(p => p.split(/<[uo]l/)[0].trim()).filter(Boolean).slice(0, 4).map(p => `<li>${p}</li>`).join('')}</ul>` : ''}
   <h3 class="lab">Order of battle</h3>
   <div class="ladder">${groups.map(g => `<div class="rung"><h4>${esc(g.t)}</h4><div class="grid">${g.l.map(unitCard).join('')}</div></div>`).join('')}
   <div class="rung"><h4>Commanders</h4><div class="grid">${heroes.map(unitCard).join('')}</div></div></div>

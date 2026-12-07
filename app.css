@@ -474,3 +474,12 @@ table.kill th.corner{left:0;z-index:3;font:500 10px/1.4 var(--mono);letter-spaci
   .km-wrap{max-height:calc(100vh - var(--bar-h) - 30px)}
   .ug-unit .opts{grid-template-columns:repeat(3,1fr)}
 }
+
+/* order of battle on wide screens: tiers flow side by side instead of one short row each */
+@media (min-width:760px){
+  .ladder{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start}
+  .ladder .rung{margin:0;padding-top:8px;border-top:2px solid var(--fc)}
+  .ladder .rung .grid{display:flex;flex-wrap:wrap;gap:10px}
+  .ladder .rung .ucard{width:178px}
+  .doct{grid-template-columns:1fr 1fr}
+}
