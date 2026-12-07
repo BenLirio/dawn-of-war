@@ -95,6 +95,8 @@ const Engine = (() => {
       const s = slots.find(s => s.in.length < s.cap && s.opts.some(o => o.u === id) && !s.in.includes(id) && s.pre !== id)
         || slots.find(s => s.in.length < s.cap && s.opts.some(o => o.u === id) && s.pre !== id && s.ty !== 'double');
       if (!s) continue;
+      // an upgrade whose veterancy level or research is missing cannot be fitted
+      { const o = s.opts.find(o => o.u === id); if (o && ((o.vet || 0) > (lo.v || 0) || (o.res || []).some(r => !(lo.r || []).includes(r)))) continue; }
       // a loadout slot's pre-installed ability goes away when another option is taken
       if (s.ty === 'loadout' && s.pre && !isConvert(s.pre)) { const pre = D.upgrades[s.pre]; for (const a of pre.ab) { const i = abil.findIndex(x => x.a === a && x.from === s.pre); if (i >= 0) abil.splice(i, 1); } }
       s.in.push(id); picks.push(id); charge(id); apply(id);
@@ -179,7 +181,7 @@ const Engine = (() => {
 
   // Toggle an option in slot index si of the resolved state; returns the new loadout.
   function toggle(st, si, id) {
-    const lo = { ...st.lo, p: [...st.lo.p] }, s = st.slots[si], up = D.upgrades[id];
+    const lo = { ...st.lo, p: [...st.lo.p] }, s = st.slots[si];
     const drop = x => { const i = lo.p.lastIndexOf(x); if (i >= 0) lo.p.splice(i, 1); };
     if (isConvert(id)) {
       const t = convertTarget(id);
@@ -190,10 +192,33 @@ const Engine = (() => {
     }
     if (s.conv === id) { lo.p = lo.p.filter(x => !isConvert(x)); return resolve(lo).lo; }
     if (s.in.includes(id)) { drop(id); return resolve(lo).lo; }
-    if (s.pre === id) { for (const x of s.in) drop(x); return resolve(lo).lo; }
-    if (s.in.length >= s.cap) drop(s.in[0]);
+    if (s.pre === id || id == null) { for (const x of s.in) drop(x); return resolve(lo).lo; }
+    if (s.in.length >= s.cap) { if (s.ty === 'double') return st.lo; drop(s.in[0]); }
     lo.p.push(id);
+    // fitting an upgrade brings the veterancy level and research it needs
+    const o = s.opts.find(o => o.u === id);
+    if (o && o.vet) lo.v = Math.max(lo.v || 0, o.vet);
+    if (o && o.res) lo.r = [...new Set([...(lo.r || []), ...o.res])];
     return resolve(lo).lo;
+  }
+
+  // One slot as the game presents it. kind: 'equip' (weapon loadout: one is always fitted, swap freely),
+  // 'choose' (one of several, they exclude each other), 'multi' (several of a longer list), 'addon' (a single optional upgrade), 'fixed'.
+  function slotView(st, si) {
+    const s = st.slots[si], opts = s.opts.filter(o => !(o.u === s.pre && !isConvert(o.u) && s.ty !== 'loadout'));
+    const convSlot = s.opts.some(o => isConvert(o.u)) || (s.pre && isConvert(s.pre));
+    const isOn = id => s.in.includes(id) || s.conv === id || (isConvert(id) && !s.conv && !st.converts.length && s.pre === id) || (isConvert(id) && convertTarget(id) === st.defId && (s.conv === id || s.pre === id));
+    if (!s.cap || !opts.length) return { kind: 'fixed', s, si, cap: 0, used: 0, items: s.pre ? [{ id: s.pre, on: true, def: true }] : [] };
+    const kind = s.ty === 'loadout' || convSlot ? 'equip' : s.ty === 'double' ? 'multi' : opts.length > 1 ? 'choose' : 'addon';
+    const items = opts.map(o => ({ id: o.u, o, on: isOn(o.u), def: false, lock: '' }));
+    const anyOn = items.some(i => i.on);
+    if (kind === 'equip') {
+      if (s.pre && !items.some(i => i.id === s.pre)) items.unshift({ id: s.pre, o: { u: s.pre }, on: !anyOn, def: true, lock: '' });
+      else if (!s.pre) items.unshift({ id: null, o: null, on: !anyOn, def: true, lock: '' });
+      else { const d = items.find(i => i.id === s.pre); d.def = true; if (!anyOn) d.on = true; }
+    }
+    if (kind === 'multi' && s.in.length >= s.cap) for (const i of items) if (!i.on) i.lock = 'full';
+    return { kind, s, si, cap: s.cap, used: s.in.length, items, removable: opts.every(o => D.upgrades[o.u].rem) };
   }
 
   // Every non-exclusive upgrade taken, converting nothing: the squad with all it can carry at once.
@@ -269,6 +294,6 @@ const Engine = (() => {
   }
   const ttk = (att, def, mode, o) => { const e = bestEff(att, def, mode, o).d; return e > 0 ? def.hp / e : Infinity; };
 
-  return { init, blank, resolve, toggle, maxed, strongest, encode, decode, attachable, isConvert, convertTarget, armourMult, weaponVs, eff, bestEff, ttk, INC };
+  return { init, blank, resolve, toggle, maxed, strongest, slotView, encode, decode, attachable, isConvert, convertTarget, armourMult, weaponVs, eff, bestEff, ttk, INC };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

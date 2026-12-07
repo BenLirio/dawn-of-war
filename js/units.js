@@ -191,42 +191,52 @@ function abilMeta(a) {
   if (a.cd) p.push(`${fmt(a.cd)}s cooldown`); if (a.dur) p.push(`lasts ${fmt(a.dur)}s`); if (a.rng) p.push(`range ${fmt(a.rng)}`); if (a.rad && a.rad < 400) p.push(`radius ${fmt(a.rad)}`);
   return p.join(' · ');
 }
-// One upgrade option as a card. st: the squad now; si: slot index; o: the slot option; mode 'pick' (button) or 'link'.
-function optCard(u, st, si, o, s, mode = 'pick') {
-  const id = o.u, up = D.upgrades[id];
-  const isPre = s.pre === id && !Engine.isConvert(id), inSlot = s.in.includes(id) || s.conv === id;
-  const preActive = s.pre === id && !s.in.length && !(s.conv && s.conv !== id) && (Engine.isConvert(id) ? Engine.convertTarget(id) === st.defId : true);
-  const on = inSlot || preActive;
+// ---- the wargear panel: slots as the game presents them ----
+const KIND_LABEL = { equip: 'Equip', choose: 'Choose one', multi: 'Pick', addon: 'Add-on' };
+const kindRule = v => v.kind === 'equip' ? 'one is always fitted · swap at any time by paying for the other'
+  : v.kind === 'choose' ? (v.removable ? 'only one at a time · can be changed later' : 'only one · buying it locks the others out')
+  : v.kind === 'multi' ? `any ${v.cap} of these ${v.items.length} · ${v.used} of ${v.cap} used`
+  : v.removable ? 'optional · can be removed' : 'optional · one-time purchase';
+const slotViews = st => st.slots.map((s, si) => Engine.slotView(st, si));
+const stdName = st => { const w = [...stock(st.u).weapons].filter(x => x.sus).sort((a, b) => (b.t === 'R') - (a.t === 'R') || b.n - a.n)[0]; return w ? w.name : 'Standard issue'; };
+// A loadout that already has the veterancy and research an option needs, so its chips show the upgrade alone.
+const withNeeds = (st, o) => !o || (!o.vet && !o.res) ? st : view(st.u, { ...st.lo, v: Math.max(st.lo.v, o.vet || 0), r: [...new Set([...st.lo.r, ...(o.res || [])])] });
+// The row of square buttons, grouped the way the in-game wargear bar groups them. attr(si, id) gives each button its data attribute.
+function kitStrip(st, attr) {
+  const vs = slotViews(st).filter(v => v.kind !== 'fixed'); if (!vs.length) return '';
+  return `<div class="hud">${vs.map(v => `<div class="hud-g ${v.kind}"><small>${slotName(v.s.tag)}${v.kind === 'multi' ? ` ${v.used}/${v.cap}` : ''}</small><div class="hud-t">${v.items.map((it, i) => {
+    const up = it.id && D.upgrades[it.id], nm = up ? up.n : stdName(st);
+    return `${i && (v.kind === 'equip' || v.kind === 'choose') ? '<i class="or">or</i>' : ''}<button class="tile${it.def ? ' def' : ''}" ${attr(v.si, it.id || '')} aria-pressed="${it.on}"${it.lock ? ' disabled' : ''} title="${esc(nm)}${it.def ? ' (as built)' : ''}${it.o && it.o.vet ? ' · veterancy ' + it.o.vet : ''}${it.lock ? ' · both slots are used' : ''}">${up ? icoHtml(up.i, 'sm') : `<span class="ico sm"><img src="${sq(st.u)}" alt=""></span>`}${it.o && it.o.vet ? `<em>${it.o.vet}</em>` : ''}</button>`; }).join('')}</div></div>`).join('')}</div>`;
+}
+// One option as a card. v: its slot view; it: the item; mode 'pick' (button) or 'link'.
+function optCard(u, st, v, it, mode = 'pick') {
+  const id = it.id, up = id && D.upgrades[id], o = it.o || {}, radio = v.kind === 'equip' || v.kind === 'choose';
+  if (!up) {      // the weapon the squad is built with
+    return `<button class="opt def" data-opt="" data-si="${v.si}" aria-pressed="${it.on}"><span class="ico"><img src="${sq(u)}" alt=""></span><span class="o-main"><b>${esc(stdName(st))}</b>
+      <span class="o-meta"><span class="tag f">As built</span><span class="cost"><span class="free">no cost</span></span></span><span class="o-desc">The weapons the squad arrives with.</span></span><span class="o-check r" aria-hidden="true"></span></button>`;
+  }
   let chips = [];
-  if (!(s.pre === id && !s.opts.some(x => x.u === id && s.pre !== id) && preActive && !Engine.isConvert(id))) {
-    const other = view(u, Engine.toggle(st, si, id));
-    chips = on ? deltaChips(other, st) : deltaChips(st, other);
+  if (!(it.def && it.on)) {
+    if (it.on) { const defIt = v.items.find(x => x.def), other = v.kind === 'equip' ? (defIt ? view(u, Engine.toggle(st, v.si, defIt.id)) : null) : view(u, Engine.toggle(st, v.si, id)); if (other) chips = deltaChips(other, st); }
+    else if (!it.lock) chips = deltaChips(withNeeds(st, o), view(u, Engine.toggle(st, v.si, id)));
   }
   const abil = up.ab.map(a => D.abilities[a]);
-  const need = [...(o.req || [])];
-  const vetShort = o.vet && st.lo.v < o.vet;
+  const vetShort = o.vet && st.lo.v < o.vet, resShort = (o.res || []).filter(r => !st.lo.r.includes(r));
   const body = `${icoHtml(up.i, 'md')}
     <span class="o-main"><b>${esc(up.n)}</b>
-      <span class="o-meta">${isPre || (s.pre === id && Engine.isConvert(id) && !s.in.length && preActive) ? '<span class="tag f">Fitted as built</span>' : costHtml(up.c, { time: up.t, plus: 1 })}${o.vet ? `<span class="req${vetShort ? ' short' : ''}" title="Needs veterancy level ${o.vet}">${vetIcon(o.vet)}Vet ${o.vet}</span>` : ''}${need.filter(r => !/^Veterancy/.test(r)).map(r => `<span class="req" title="Requirement">${esc(r)}</span>`).join('')}</span>
+      <span class="o-meta">${it.def ? '<span class="tag f">As built</span>' : costHtml(up.c, { time: up.t, plus: 1 })}${o.vet ? `<span class="req${vetShort ? ' short' : ''}" title="Needs veterancy level ${o.vet}${vetShort ? '. Fitting this sets the squad to that level.' : ''}">${vetIcon(o.vet)}Vet ${o.vet}</span>` : ''}${(o.req || []).filter(r => !/^Veterancy/.test(r)).map(r => `<span class="req${/^Research/.test(r) && resShort.length ? ' short' : ''}" title="Requirement${/^Research/.test(r) ? '. Fitting this also switches the research on below.' : ''}">${esc(r)}</span>`).join('')}</span>
+      ${it.lock ? `<span class="o-lock">Both slots are used. Remove one to fit this.</span>` : ''}
       ${chips.length ? `<span class="o-fx">${chips.join('')}</span>` : ''}
       ${up.lines.length ? `<span class="o-lines">${up.lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>` : ''}
       ${abil.map(a => `<span class="o-abil"><i>Grants</i> <b>${esc(a.n)}</b> <small>${abilMeta(a)}</small>${a.lines.length ? `<span class="o-lines">${a.lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>` : ''}</span>`).join('')}
       ${up.d ? `<span class="o-desc">${lines(up.d).join(' · ')}</span>` : ''}
-    </span><span class="o-check" aria-hidden="true"></span>`;
-  return mode === 'link' ? `<a class="opt" data-opt="${id}" href="#unit/${u.id}/~${id}">${body}</a>`
-    : `<button class="opt" data-opt="${id}" data-si="${si}" aria-pressed="${on}">${body}</button>`;
+    </span><span class="o-check${radio ? ' r' : ''}" aria-hidden="true"></span>`;
+  return mode === 'link' ? `<a class="opt" data-opt="${id}" href="#unit/${u.id}/~${id}"><span class="o-kind">${KIND_LABEL[v.kind]}${v.kind === 'multi' ? ' ' + v.cap : ''}</span>${body}</a>`
+    : `<button class="opt${it.lock ? ' locked' : ''}" data-opt="${id}" data-si="${v.si}" aria-pressed="${it.on}"${it.lock ? ' aria-disabled="true"' : ''}>${body}</button>`;
 }
-const SLOT_HINT = { loadout: 'choose one, you can swap it later', single: 'choose one', double: 'choose up to two', attach: 'given to the squad this commander joins', managed: 'set by another squad', fixed: 'cannot be changed' };
-function slotGroups(st) {
-  const groups = [], built = [];
-  st.slots.forEach((s, si) => {
-    const opts = s.opts.slice();
-    if (s.pre && !opts.some(o => o.u === s.pre)) opts.unshift({ u: s.pre, pre: 1 });
-    if (s.conv && !opts.some(o => o.u === s.conv)) opts.unshift({ u: s.conv });
-    if (!s.opts.length || !s.cap) { built.push({ s, si, opts }); return; }
-    groups.push({ s, si, opts });
-  });
-  return { groups, built };
+function slotBox(u, st, v) {
+  return `<div class="slot ${v.kind}"><div class="slot-h"><span class="kind">${KIND_LABEL[v.kind]}${v.kind === 'multi' ? ' ' + v.cap : ''}</span><b>${slotName(v.s.tag)}</b>${v.kind === 'multi' ? `<em>${'●'.repeat(v.used)}${'○'.repeat(v.cap - v.used)}</em>` : ''}<span>${kindRule(v)}</span></div>
+    <div class="opts">${v.items.map(it => optCard(u, st, v, it)).join('')}</div></div>`;
 }
 function penChart(st, base) {
   const dummy = a => ({ armour: a, inv: 0, cls: 'Infantry', big: false, mspec: false, hp: 1, taken: { all: 1, R: 1, M: 1 } });
@@ -251,7 +261,7 @@ function weaponRow(x, base) {
 }
 function drawUnit() {
   const u = UP.u, st = view(u, UP.lo), base = stock(u), def = st.def, el = $('#up-dyn'); if (!el) return;
-  const { groups, built } = slotGroups(st);
+  const svs = slotViews(st), groups = svs.filter(v => v.kind !== 'fixed'), built = svs.filter(v => v.kind === 'fixed' && v.items.length);
   const upk = Object.entries(st.upkeep).map(([k, v]) => `${fmt(v)} ${{ req: 'Requisition', pow: 'Power', dom: 'Dominion' }[k]}`).join(', ');
   const stat = (label, val, k, o = {}) => { const d = k && Math.abs((st[k] || 0) - (base[k] || 0)) > .05 ? (st[k] || 0) - (base[k] || 0) : 0, good = o.lowGood ? d < 0 : d > 0;
     return `<div class="stat${d ? ' chg' : ''}"><small>${label}</small><b>${val}</b>${d ? `<em class="${good ? 'up' : 'down'}">${signed(d, o.d ?? 1)}${o.unit || ''}</em>` : ''}${o.bar != null ? `<i><u style="width:${Math.min(100, 100 * o.bar)}%"></u></i>` : ''}</div>`; };
@@ -283,9 +293,10 @@ function drawUnit() {
       ${stat('Toughness', fmt(st.ehp), 'ehp', { d: 0 })}${stat('Income-seconds', Math.round(st.secs) || '?', 'secs', { d: 0, lowGood: 1 })}${stat('Sight', fmt(st.vision), 'vision', { d: 0 })}${stat('Armour of Contempt', st.aoc ? fmt(st.aoc) : 'none', 'aoc', { d: 0 })}</div>
     <p class="note stat-note">Toughness is HP divided by the share of AP 1 damage that gets through. Income-seconds is the cost, upgrades included, in seconds of base income. Gold figures are the change from the stock squad.</p>
 
-    <h3 class="lab">Upgrades <small>${groups.length ? 'tap to fit or remove' : 'none to choose'}</small></h3>
-    ${groups.length ? groups.map(g => `<div class="slot"><div class="slot-h"><b>${slotName(g.s.tag)}</b><span>${SLOT_HINT[g.s.ty] || ''}</span>${g.s.cap > 1 ? `<em>${g.s.in.length}/${g.s.cap}</em>` : ''}</div><div class="opts">${g.opts.map(o => optCard(u, st, g.si, o, g.s)).join('')}</div></div>`).join('') : '<p class="note">This squad has no upgrades to choose. Veterancy and research below still change it.</p>'}
-    ${built.length ? `<div class="slot"><div class="slot-h"><b>Built in</b><span>comes with the squad</span></div><div class="opts">${built.map(g => g.opts.map(o => builtCard(o.u, g.s)).join('')).join('')}</div></div>` : ''}
+    <h3 class="lab">Wargear <small>${groups.length ? 'as in the squad\'s upgrade bar' : 'none to choose'}</small></h3>
+    ${groups.length ? `<div class="hud-wrap">${kitStrip(st, (si, id) => `data-opt="${id}" data-si="${si}"`)}<p class="note">Buttons joined by "or" share one slot, so only one of them can be fitted. A small number is the veterancy level needed.</p></div>
+      ${groups.map(v => slotBox(u, st, v)).join('')}` : '<p class="note">This squad has no upgrades to choose. Veterancy and research below still change it.</p>'}
+    ${built.length ? `<div class="slot fixed"><div class="slot-h"><span class="kind">Built in</span><span>comes with the squad, cannot be changed</span></div><div class="opts">${built.map(v => builtCard(v.items[0].id, v.s)).join('')}</div></div>` : ''}
 
     ${vetMax ? `<h3 class="lab">Veterancy <small>${vetLine(st.lo.v)}</small></h3>
     <div class="vet"><div class="chips">${[...Array(vetMax + 1).keys()].map(n => `<button class="chip${n && st.vetNeed === n ? ' need' : ''}" data-vet="${n}" aria-pressed="${st.lo.v === n}">${n ? vetIcon(n) + n : 'None'}</button>`).join('')}</div>
@@ -323,9 +334,9 @@ document.addEventListener('click', e => {
   const t = e.target; if (!t.closest) return;
   if (S.view === 'unit') {
     const st = view(UP.u, UP.lo);
-    const o = t.closest('button.opt[data-opt]'); if (o) { const id = o.dataset.opt, si = +o.dataset.si, was = o.getAttribute('aria-pressed') === 'true'; const lo = Engine.toggle(st, si, id);
-      if (!was) { const op = st.slots[si].opts.find(x => x.u === id); if (op && op.vet) lo.v = Math.max(lo.v, op.vet); }
-      setLo(lo, true); return; }
+    const o = t.closest('button[data-opt][data-si]'); if (o) { const id = o.dataset.opt || null, si = +o.dataset.si, v = Engine.slotView(st, si), it = v.items.find(x => x.id === id);
+      if (!it || it.lock || (it.on && v.kind === 'equip')) return;          // locked out, or already the equipped weapon
+      setLo(Engine.toggle(st, si, id), true); return; }
     const vb = t.closest('[data-vet]'); if (vb) { setLo({ ...st.lo, v: +vb.dataset.vet }, true); return; }
     const ab = t.closest('[data-att]'); if (ab) { setLo({ ...st.lo, c: st.lo.c === ab.dataset.att ? '' : ab.dataset.att }, true); return; }
     const rb = t.closest('button[data-res]'); if (rb) { const id = rb.dataset.res; setLo({ ...st.lo, r: st.lo.r.includes(id) ? st.lo.r.filter(x => x !== id) : [...st.lo.r, id] }, true); return; }
@@ -386,12 +397,12 @@ function drawUpgrades() {
   let n = 0;
   const html = U.filter(u => S.uf === 'all' || u.f === S.uf).map(u => {
     const st = stock(u), rows = [], seen = new Set();
-    const collect = (s, tag) => s.slots.forEach((sl, si) => { if (!sl.cap) return; for (const o of sl.opts) { if (seen.has(o.u) || o.u === sl.pre) continue; const up = D.upgrades[o.u];
-      if (Engine.isConvert(o.u) && Engine.convertTarget(o.u) === u.id) continue;
-      seen.add(o.u);
+    const collect = s => slotViews(s).forEach(v => { if (v.kind === 'fixed') return; for (const it of v.items) { if (!it.id || it.def || seen.has(it.id)) continue; const up = D.upgrades[it.id];
+      if (Engine.isConvert(it.id) && Engine.convertTarget(it.id) === u.id) continue;
+      seen.add(it.id);
       if (S.ukind !== 'all' && upKind(up, u) !== S.ukind) continue;
       if (q && !(up.n + ' ' + up.d + ' ' + up.lines.join(' ') + ' ' + up.ab.map(a => D.abilities[a].n + ' ' + D.abilities[a].lines.join(' ')).join(' ') + ' ' + u.name).toLowerCase().includes(q)) continue;
-      rows.push(optCard(u, s, si, o, sl, 'link')); } });
+      rows.push(optCard(u, s, v, { ...it, on: false, lock: '' }, 'link')); } });
     collect(st);
     // options that only appear once the squad has been converted to another pattern
     st.slots.forEach((sl, si) => sl.opts.forEach(o => { if (Engine.isConvert(o.u) && Engine.convertTarget(o.u) !== u.id) collect(view(u, Engine.toggle(st, si, o.u))); }));

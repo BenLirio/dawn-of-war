@@ -19,14 +19,10 @@ VIEWS.duel = args => {
 };
 function duelKit(k, st) {
   const u = S[k], presets = [['stock', 'Stock', Engine.blank(u.id)], ['best', 'Best', bestLo(u)], ['mine', 'Mine', mineLo(u)]], e = Engine.encode(st.lo);
-  const picks = [];
-  st.slots.forEach((s, si) => { if (!s.cap) return; for (const o of s.opts) { const id = o.u, up = D.upgrades[id];
-    const on = s.in.includes(id) || s.conv === id || (s.pre === id && !s.in.length && !s.conv && (!Engine.isConvert(id) || Engine.convertTarget(id) === st.defId));
-    picks.push(`<button class="dk" data-dk="${k}:${si}:${id}" aria-pressed="${on}" title="${esc(up.n)}${o.vet ? ' (veterancy ' + o.vet + ')' : ''}">${icoHtml(up.i, 'sm')}</button>`); } });
   const vetMax = Math.max(0, ...Object.values(st.def.vet).map(a => a.length));
   return `<div class="duel-kit"><span class="seg">${presets.map(([p, t, lo], i) => `<button data-dp="${k}:${p}" aria-pressed="${i === presets.findIndex(x => Engine.encode(x[2]) === e)}">${t}</button>`).join('')}</span>
     ${vetMax ? `<label class="inl">Vet <select data-dv="${k}">${[...Array(vetMax + 1).keys()].map(n => `<option${st.lo.v === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}
-    ${picks.length ? `<div class="dks">${picks.join('')}</div>` : '<span class="note">No upgrades to fit.</span>'}
+    ${kitStrip(st, (si, id) => `data-dk="${k}:${si}:${id}"`) || '<span class="note">No upgrades to fit.</span>'}
     ${st.lo.p.length ? `<span class="note">${st.lo.p.map(p => esc(D.upgrades[p].n)).join(' · ')}</span>` : ''}</div>`;
 }
 function drawDuel() {
@@ -112,9 +108,9 @@ document.addEventListener('click', e => {
   if (S.view === 'duel') {
     const m = t.closest('#mode [data-m]'); if (m) { S.mode = m.dataset.m; drawDuel(); return; }
     if (t.closest('[data-swap]')) { [S.a, S.b, S.la, S.lb] = [S.b, S.a, S.lb, S.la]; const c = S.cond; S.cond = { a: c.b, b: c.a }; drawDuel(); return; }
-    const dk = t.closest('[data-dk]'); if (dk) { const [k, si, id] = dk.dataset.dk.split(':'), st = duelSt(k), was = dk.getAttribute('aria-pressed') === 'true', lo = Engine.toggle(st, +si, id);
-      if (!was) { const op = st.slots[+si].opts.find(x => x.u === id); if (op && op.vet) lo.v = Math.max(lo.v, op.vet); }
-      S['l' + k] = lo; drawDuel(); return; }
+    const dk = t.closest('[data-dk]'); if (dk) { const [k, si, id0] = dk.dataset.dk.split(':'), id = id0 || null, st = duelSt(k), v = Engine.slotView(st, +si), it = v.items.find(x => x.id === id);
+      if (!it || it.lock || (it.on && v.kind === 'equip')) return;
+      S['l' + k] = Engine.toggle(st, +si, id); drawDuel(); return; }
     const dp = t.closest('[data-dp]'); if (dp) { const [k, p] = dp.dataset.dp.split(':'), u = S[k]; S['l' + k] = p === 'stock' ? Engine.blank(u.id) : p === 'best' ? bestLo(u) : mineLo(u); drawDuel(); return; }
   }
   if (S.view === 'matrix') {

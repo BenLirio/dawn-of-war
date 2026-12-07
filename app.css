@@ -483,3 +483,44 @@ table.kill th.corner{left:0;z-index:3;font:500 10px/1.4 var(--mono);letter-spaci
   .ladder .rung .ucard{width:178px}
   .doct{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- wargear panel: the game's slot kinds ---------- */
+.hud-wrap{margin-bottom:14px;padding:10px 12px;background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r)}
+.hud-wrap .note{margin-top:8px;font-size:12px}
+.hud{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.hud-g small{display:block;font:600 10.5px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.hud-t{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:7px;background:var(--panel)}
+.hud-g.equip .hud-t,.hud-g.choose .hud-t{border-color:color-mix(in srgb,var(--fc) 55%,var(--line2))}
+.hud-g.addon .hud-t,.hud-g.multi .hud-t{border-style:dashed}
+.hud .or{font:600 10px var(--cond);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tile{position:relative;padding:0;background:none;border:0;border-radius:5px;cursor:pointer;opacity:.5;line-height:0}
+.tile .ico{width:44px;height:44px}
+.tile:hover{opacity:.85}
+.tile[aria-pressed=true]{opacity:1} .tile[aria-pressed=true] .ico{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.tile[disabled]{opacity:.22;cursor:not-allowed}
+.tile em{position:absolute;right:-3px;top:-4px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:var(--panel3);border:1px solid var(--line2);font:600 10px/14px var(--mono);font-style:normal;color:var(--gold);text-align:center}
+.slot{padding:10px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--panel) 45%,transparent)}
+.slot.equip,.slot.choose{border-left:3px solid var(--fc)}
+.slot.fixed{border-style:dashed}
+.slot-h{flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:8px}
+.slot-h .kind{font:700 11px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:#0b0c0e;background:var(--fc);padding:4px 7px;border-radius:3px}
+.slot.addon .kind,.slot.multi .kind{background:var(--gold)} .slot.fixed .kind{background:var(--panel3);color:var(--dim)}
+.slot-h b{color:var(--text)} .slot-h em{margin-left:0;letter-spacing:2px}
+.slot-h span:last-child{flex-basis:100%;color:var(--dim)}
+.slot.equip .opt+.opt,.slot.choose .opt+.opt{margin-top:10px}
+.slot.equip .opt+.opt::before,.slot.choose .opt+.opt::before{content:"or";position:absolute;left:50%;top:-15px;transform:translateX(-50%);font:700 10.5px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:3px 8px;z-index:1}
+.o-check{border-radius:4px}
+.o-check.r{border-radius:50%}
+[aria-pressed=true]>.o-check.r::after{left:5px;top:5px;width:8px;height:8px;border:0;border-radius:50%;background:#17130a;transform:none}
+.opt.locked{opacity:.45;cursor:not-allowed} .opt.locked:hover{background:var(--panel);border-color:var(--line)}
+.o-lock{font-size:12.5px;color:var(--gold)}
+.opt.def .ico img{object-fit:cover}
+.o-kind{position:absolute;right:8px;top:8px;font:700 10px/1 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line2);border-radius:3px;padding:3px 5px}
+a.opt .o-main>b{padding-right:74px}
+.duel-kit .hud{flex-basis:100%} .duel-kit .tile .ico{width:38px;height:38px}
+@media (min-width:1100px){
+  .slot.equip .opts,.slot.choose .opts{grid-template-columns:1fr 1fr;gap:6px 22px}
+  .slot.equip .opt+.opt,.slot.choose .opt+.opt{margin-top:0}
+  .slot.equip .opt+.opt::before,.slot.choose .opt+.opt::before{left:-11px;top:50%;transform:translate(-50%,-50%)}
+  .slot.equip .opt:nth-child(2n+1)::before,.slot.choose .opt:nth-child(2n+1)::before{display:none}
+}
