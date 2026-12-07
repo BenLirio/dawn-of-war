@@ -91,7 +91,7 @@ VIEWS.charts = () => {
 };
 function scatter() {
   const kx = $('#cx').value, ky = $('#cy').value, log = $('#ch-log').checked, pts = U.filter(u => ($('#ch-heroes').checked || !u.hero) && u[kx] > 0 && u[ky] > 0);
-  const Wd = 1180, H = 580, L = 62, B = 46, T = 16, Rr = 22;
+  const small = innerWidth < 760, Wd = small ? 460 : 1180, H = small ? 560 : 580, L = small ? 48 : 62, B = 46, T = 16, Rr = small ? 14 : 22, R = small ? 9 : 13;
   const axis = (k, lo, hi) => { const vs = pts.map(u => u[k]), mx = Math.max(...vs), mn = Math.min(...vs);
     if (!log) { const top = mx * 1.07; return { f: v => lo + (hi - lo) * v / top, min: 0, max: top, ticks: (() => { const st = Math.pow(10, Math.floor(Math.log10(top / 5))), s = [1, 2, 5, 10].map(q => q * st).find(s => top / s <= 7); const o = []; for (let v = 0; v <= top; v += s) o.push(v); return o; })() }; }
     const a = Math.log(mn / 1.25), b = Math.log(mx * 1.25), ticks = []; for (let e = Math.floor(Math.log10(mn)) - 1; e <= Math.ceil(Math.log10(mx)); e++) for (const q of [1, 2, 5]) { const v = q * Math.pow(10, e); if (Math.log(v) >= a && Math.log(v) <= b) ticks.push(v); }
@@ -104,8 +104,8 @@ function scatter() {
   const k = pts.reduce((s, u) => s + u[ky], 0) / pts.reduce((s, u) => s + u[kx], 0), x0 = Math.max(X.min, Y.min / k, 1e-9), x1 = Math.min(X.max, Y.max / k);
   g += `<line clip-path="url(#plot)" x1="${x(x0)}" y1="${y(k * x0)}" x2="${x(x1)}" y2="${y(k * x1)}" stroke="#c59b4f" stroke-dasharray="5 5" opacity=".6"/><text x="${x(x1) - 8}" y="${y(k * x1) + 18}" text-anchor="end" style="fill:#c59b4f">average</text>`;
   g += `<text x="${(L + Wd) / 2}" y="${H - 6}" text-anchor="middle" style="letter-spacing:.1em;text-transform:uppercase;font-weight:600">${AX[kx]}${log ? ' · log scale' : ''}</text><text transform="translate(15 ${(H - B) / 2}) rotate(-90)" text-anchor="middle" style="letter-spacing:.1em;text-transform:uppercase;font-weight:600">${AX[ky]}</text>`;
-  [...pts].sort((a, b) => S.cf.has(a.f) - S.cf.has(b.f)).forEach(u => { g += `<g class="pt${S.cf.has(u.f) ? '' : ' dimmed'}" data-pt="${u.id}"><clipPath id="c${u.i}"><circle cx="${x(u[kx])}" cy="${y(u[ky])}" r="13"/></clipPath><image href="${sq(u)}" x="${x(u[kx]) - 13}" y="${y(u[ky]) - 13}" width="26" height="26" clip-path="url(#c${u.i})" preserveAspectRatio="xMidYMid slice"/><circle cx="${x(u[kx])}" cy="${y(u[ky])}" r="13" fill="none" stroke="var(--${u.f})" stroke-width="2.5"/></g>`; });
-  $('#scatter').innerHTML = `<div class="tw"><svg viewBox="0 0 ${Wd} ${H}" style="min-width:760px;width:100%;display:block" role="img" aria-label="${AX[ky]} against ${AX[kx]} for every squad">${g}</svg></div>`;
+  [...pts].sort((a, b) => S.cf.has(a.f) - S.cf.has(b.f)).forEach(u => { g += `<g class="pt${S.cf.has(u.f) ? '' : ' dimmed'}" data-pt="${u.id}"><clipPath id="c${u.i}"><circle cx="${x(u[kx])}" cy="${y(u[ky])}" r="${R}"/></clipPath><image href="${sq(u)}" x="${x(u[kx]) - R}" y="${y(u[ky]) - R}" width="${2 * R}" height="${2 * R}" clip-path="url(#c${u.i})" preserveAspectRatio="xMidYMid slice"/><circle cx="${x(u[kx])}" cy="${y(u[ky])}" r="${R}" fill="none" stroke="var(--${u.f})" stroke-width="2.5"/></g>`; });
+  $('#scatter').innerHTML = `<div class="tw"><svg viewBox="0 0 ${Wd} ${H}" style="min-width:${small ? 0 : 760}px;width:100%;display:block" role="img" aria-label="${AX[ky]} against ${AX[kx]} for every squad">${g}</svg></div>`;
   $$('#scatter .pt').forEach(p => { const u = byId[p.dataset.pt];
     p.addEventListener('mousemove', e => tipShow(`<b>${esc(u.name)}</b><span>${AX[kx].split(' (')[0]}: <i>${fmt(u[kx])}</i></span><span>${AX[ky].split(' (')[0]}: <i>${fmt(u[ky])}</i></span><span>Ratio <i>${fmt(u[ky] / u[kx])}</i>, roster average ${fmt(k)}</span>`, e));
     p.addEventListener('mouseleave', tipHide);
@@ -226,7 +226,7 @@ async function openMap(id, scroll) {
    ${row('Domination flags', m.flags || '')}${row('Maelstrom drop sites', m.drops || '')}${row('Garrisons', m.garrisons || '')}${row('Cover objects', m.covers || '')}
    ${m.group === 'Multiplayer' ? row('Necron Dominion cap at', Math.round(m.domcov * 100) + '% of the map covered') : ''}<span id="mx-open"></span></dl>`;
   try {
-    const { createTacMap, TAC_LAYERS } = await import('../tacmap.js?v=10');
+    const { createTacMap, TAC_LAYERS } = await import('../tacmap.js?v=11');
     const tip = $('#mx-tip');
     const v = await createTacMap($('#mx-canvas'), id, { speed: 5.5,
       onHover: (d, x, y) => { if (!d) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(d.title)}</b>` + d.lines.map(l => `<span>${esc(l)}</span>`).join(''); tip.style.left = Math.min(x + 14, $('#mx-canvas').clientWidth - 250) + 'px'; tip.style.top = (y + 14) + 'px'; } });
@@ -242,7 +242,7 @@ async function openMap(id, scroll) {
     $('#mx-legend').innerHTML = `<h3 class="lab" style="margin:16px 0 8px">Key</h3><div class="mx-key">${ic('requisition', 'Requisition point')}${ic('power', 'Power node')}${m.flags ? ic('flag', 'Domination flag') : ''}${m.drops ? ic('dropzone', 'Drop site') : ''}${v.rec.marks.some(x => x.k === 'turret') ? ic('turret', 'Turret') : ''}${v.rec.marks.some(x => x.k === 'cover') ? ic('cover', 'Cover') : ''}
       ${sw('background:#1976d2;border:1.5px solid #000;width:13px;height:13px', 'Start position (HQ), numbered by player, in its default team\'s colour')}${v.rec.marks.some(x => x.k === 'retreat') ? ic('retreat', 'Retreat point') : ''}${v.rec.marks.some(x => x.k === 'fort') ? sw('background:#f1ead8;transform:rotate(45deg);width:10px;height:10px;margin:0 4px', 'Starting fortification') : ''}${v.rec.marks.some(x => x.k === 'spawn') ? sw('background:#58c46a;width:10px;height:10px;margin:0 4px', 'Enemy spawn building') : ''}${v.rec.marks.some(x => x.k === 'garrison') ? sw('background:#0b0d10;border:1.5px solid #e3c58f;border-radius:50%;width:14px;height:14px', 'Garrison (our own symbol; the game has no icon for it)') : ''}${sw('background:rgba(6,8,11,.9);border:1.5px solid #e8825f', 'Impassable, blocks line of sight')}${sw('background:repeating-linear-gradient(45deg,#14283a 0 3px,#5fb0cc 3px 4px);border:1.5px solid #5fb0cc', 'Impassable, but you can see and shoot across')}
       ${v.rec.marks.some(x => x.k === 'garrison') ? sw('background:#e3c58f55;border:1.5px solid #e3c58f;border-radius:50%', 'Garrison, to scale') : ''}${v.rec.marks.some(x => x.k === 'cover') ? sw('background:#7fd0a033;border:1.5px dashed #7fd0a0;border-radius:50%', 'Cover area, to scale') : ''}</div>
-      <p class="note" style="margin-top:10px">Hover an icon for details. Flying units ignore the terrain.</p>`;
+      <p class="note" style="margin-top:10px">Hover or tap an icon for details. Flying units ignore the terrain.</p>`;
     if (scroll) $('#mx').scrollIntoView({ block: 'start', behavior: 'smooth' });
   } catch (err) { $('#mx-load').hidden = false; $('#mx-load').textContent = 'Could not load this map: ' + err.message; }
 }
@@ -289,14 +289,14 @@ VIEWS.codex = args => {
       ${groups.map(g => { const ps = W.pages.filter(p => p.group === g), f = ps[0].f; return `<div ${f ? `data-fc="${f}"` : ''}><h3 class="lab" style="margin-top:26px">${f ? `<img src="${sym(f)}" alt="" style="height:22px">` : ''}${g}</h3><div class="instr" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ps.map(p => `<a class="ins plate" href="#codex/${p.id}" style="min-height:118px"><b style="font-size:23px">${esc(p.short)}</b><span>${esc(p.toc.filter(t => t.l === 2 && !/Sources|Verification/.test(t.t)).slice(0, 4).map(t => t.t).join(' · '))}</span></a>`).join('')}</div></div>`; }).join('')}`;
     return; }
   if (cxPage !== page) { cxPage = page;
-    $('#cx-art').innerHTML = `<span class="eyebrow">${esc(page.group)}</span><h1>${esc(page.title)}</h1><p class="pstamp">${esc(page.stamp)}</p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
+    $('#cx-art').innerHTML = `<a class="cx-back" href="#codex">‹ All codex pages</a><span class="eyebrow">${esc(page.group)}</span><h1>${esc(page.title)}</h1><p class="pstamp">${esc(page.stamp)}</p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
     $('#cx-toc').innerHTML = `<h3 class="lab">On this page</h3>` + page.toc.map(t => `<a class="l${t.l}" href="#codex/${page.id}/${t.id}">${esc(t.t)}</a>`).join('') +
       `<label class="inl" style="margin-top:14px"><input type="checkbox" id="cx-src"${document.body.classList.contains('nosrc') ? '' : ' checked'}> Source tags</label>`; }
   const target = args[1] && document.getElementById('h-' + args[1]);
   if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); else scrollTo(0, 0);
 };
 function cxNav(page) {
-  const q = ($('#cx-q').value || '').trim().toLowerCase(), list = $('#cx-list');
+  const q = ($('#cx-q').value || '').trim().toLowerCase(), list = $('#cx-list'); list.classList.toggle('hits', q.length > 1);
   if (q.length > 1) {
     const hits = []; for (const x of W.sections) { const inH = x.t.toLowerCase().includes(q), i = inH ? -1 : x.x.toLowerCase().indexOf(q); if (inH || i >= 0) hits.push({ x, inH, i }); if (hits.length > 400) break; }
     hits.sort((a, b) => b.inH - a.inH);
@@ -381,3 +381,7 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
   if (wk.status === 'fulfilled') { W = wk.value; W.byId = Object.fromEntries(W.pages.map(p => [p.id, p])); }
   route();
 }).catch(err => { $('#v-home').classList.add('on'); $('#v-home').innerHTML = `<div class="ph"><span class="eyebrow">No signal</span><h1>Data not loaded</h1><p>Could not load data.json (${esc(err.message)}). Serve this folder over HTTP rather than opening the file directly.</p></div>`; });
+
+/* ---------- small screens ---------- */
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.cx-hit') && matchMedia('(max-width:760px)').matches) $('#cx-q').value = ''; });
+{ let rz, wasSmall = innerWidth < 760; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = innerWidth < 760; if (s !== wasSmall && S.view === 'charts') scatter(); wasSmall = s; }, 150); }); }

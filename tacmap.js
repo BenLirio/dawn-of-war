@@ -191,6 +191,15 @@ export async function createTacMap(el, id, { onHover, onMeasure, speed = 5.5, pl
     if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true; if (drag.moved) { vb[0] = drag.vb[0] - dx * k; vb[1] = drag.vb[1] - dy * k; layout(); svg.style.cursor = 'grabbing'; } });
   svg.addEventListener('pointerup', e => { const d = drag; drag = null; svg.style.cursor = 'grab'; if (!d || d.moved) return; const p = toMap(e);
     if (!planning) return; if (!A || B) { A = p; B = null; } else B = p; drawMeasure(); });
+  // two-finger pinch to zoom
+  const touches = new Map(); let pinch = 0;
+  const span = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+  svg.addEventListener('pointerdown', e => { touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2) { pinch = span().d; drag = null; } });
+  svg.addEventListener('pointermove', e => { if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (!pinch || touches.size !== 2) return;
+    const m = span(), p = toMap({ clientX: m.x, clientY: m.y }), nw = Math.min(home[2] * 1.3, Math.max(60, vb[2] * pinch / m.d)), s = nw / vb[2]; pinch = m.d;
+    vb = [p[0] - (p[0] - vb[0]) * s, p[1] - (p[1] - vb[1]) * s, vb[2] * s, vb[3] * s]; layout(); });
+  const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; };
+  svg.addEventListener('pointerup', lift); svg.addEventListener('pointercancel', lift);
   const pin = (p, t) => `<g data-px data-x="${p[0]}" data-y="${p[1]}"><circle r="6" fill="#fff" stroke="#0b0d10" stroke-width="2"/><text y="-10" text-anchor="middle" style="font:800 12px system-ui,sans-serif;fill:#fff;stroke:#0b0d10;stroke-width:3px;paint-order:stroke">${t}</text></g>`;
   const drawMeasure = () => { let h = '', out = null;
     if (A) h += pin(A, 'A');

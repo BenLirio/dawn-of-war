@@ -176,6 +176,7 @@ function show(name, args) {
   const changed = S.view !== name; S.view = name;
   $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
   $$('.nav a').forEach(a => a.dataset.v === (NAV_OF[name] || name) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  { const cur = $('.nav a[aria-current]'), nav = $('.nav'); if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2; }
   setTheme(null); VIEWS[name](args || []); drawTray();
   if (changed) scrollTo(0, 0);
 }
