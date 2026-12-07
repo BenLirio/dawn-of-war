@@ -186,7 +186,7 @@ function ecoTables() {
   const cp = [['Every 1,000 damage dealt', .096, .096, .096], ['Capturing a point or node', .096, .096, .096], ['Holding a point, per minute', .0403, .0576, .0576], ['Producing a unit', .0768, .048, .048], ['Reinforcing', .0288, .00096, .0192], ['Unit gains a veterancy level', .048, .048, .048], ['Killing an enemy unit', .048, .0672, .0672], ['Building a structure', .048, .0768, .0672], ['Upgrading a structure', .048, .096, .0864], ['Destroying an enemy structure', .0864, .0864, .0864]];
   $('#cpt').innerHTML = `<table><tr><th>Source</th><th class="n">Marines</th><th class="n">Necrons</th><th class="n">AdMech</th></tr>${cp.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="n">${v}</td>`).join('')}</tr>`).join('')}</table><p class="note">Skirmish and multiplayer pay 60% more than the campaign; these values include it. Orks have no Command Points: their stratagems unlock by Waaagh! level.</p>`;
   $('#wt').innerHTML = `<table><tr><th>Source</th><th class="n">Waaagh!</th></tr><tr><td>Total damage dealt reaches 200, 500, 800, 1,100, 1,400, 1,700</td><td class="n">+1 each, once</td></tr><tr><td>Every 600 damage dealt</td><td class="n">+0.3</td></tr><tr><td>Each Waaagh! Banner (70 Requisition)</td><td class="n">+0.656 a minute</td></tr><tr><td>Capturing a point or node</td><td class="n">+0.2</td></tr><tr><td>Veterancy level, infantry / vehicle</td><td class="n">+0.2 / +0.3</td></tr><tr><td>Reinforced model</td><td class="n">+0.05</td></tr></table><p class="note">Levels unlock at 5, 10, 18, 28, 40, 55 and 70.</p>`;
-  $('#startt').innerHTML = `<table><tr><td>Default start</td><td class="n">400 Requisition, 0 Power, 20 Dominion, 0 Waaagh!</td></tr><tr><td>Squad wiped, lobby Refund on Medium (default)</td><td class="n">25% of its cost back</td></tr><tr><td>Squad wiped, Refund on High / Full</td><td class="n">50% / 100% back</td></tr><tr><td>Building cancelled mid-construction</td><td class="n">50% back</td></tr><tr><td>Production cancelled</td><td class="n">100% back</td></tr><tr><td>Population cap</td><td class="n">200, or 180 in six-player games</td></tr></table>`;
+  $('#startt').innerHTML = `<table><tr><td>Default start</td><td class="n">400 Requisition, 0 Power, 20 Dominion, 0 Waaagh!</td></tr><tr><td>Squad wiped, lobby Refund on Medium / High / Full</td><td class="n">25% / 50% / 100% of its cost back</td></tr><tr><td>Building cancelled mid-construction</td><td class="n">50% back</td></tr><tr><td>Production cancelled</td><td class="n">100% back</td></tr><tr><td>Population cap</td><td class="n">200, or 180 in six-player games</td></tr></table>`;
 }
 
 /* ---------- maps ---------- */
@@ -255,7 +255,7 @@ VIEWS.rules = () => {
     ['×0.7 melee', 'taken by melee specialists, which includes most Space Marine infantry and Shoota Boyz.'], ['−30% damage', 'taken while retreating, and by a stealthed unit that has not been revealed.'],
     ['50 / 50', 'Ranged damage against a squad in cover is split between the squad and the cover piece. Flamers and grenades mostly ignore it.'], ['Most weapons never miss', 'Only a minority roll to hit, mostly snipers, rockets and cannons. Many are worse against infantry than against vehicles.'],
     ['10 levels', 'of veterancy, 1 XP per point of damage dealt, +10% max HP each. Space Marine squads also gain +5% damage a level.'], ['15 seconds', 'to capture a Requisition Point or Power Node. Capture does not pause in combat and allies cannot help.'],
-    ['25% back', 'of a wiped squad\'s cost at the default lobby Refund setting (Medium). High gives 50%, Full gives 100%.'], ['310 / 15', 'Requisition and Power a minute from the HQ alone, never taxed. Necrons start at 24.6 Dominion a minute.'],
+    ['25% or 50% back', 'of a wiped squad\'s cost, on the lobby\'s Medium or High Refund setting. Which one is the default is unconfirmed, so check the lobby.'], ['310 / 15', 'Requisition and Power a minute from the HQ alone, never taxed. Necrons start at 24.6 Dominion a minute.'],
     ['Time only', 'Most research costs no resources, usually 60 to 180 seconds.'], ['No morale', 'There is no morale or suppression system in this game.']];
   $('#facts').innerHTML = facts.map(f => `<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
   let h = '<tr><th>Armour ↓ AP →</th>' + [...Array(11).keys()].map(a => `<th class="ax" data-ap="${a}">${a}</th>`).join('') + '</tr>';
@@ -285,15 +285,14 @@ VIEWS.codex = args => {
   cxNav(page); $('.cx').classList.toggle('index', !page);
   if (!page) { cxPage = null; $('#cx-toc').innerHTML = '';
     const groups = [...new Set(W.pages.map(p => p.group))];
-    $('#cx-art').innerHTML = `<span class="eyebrow">The written reference · ${W.pages.length} pages</span><h1>Codex</h1><p class="pstamp">Every number carries a source tag. Hover a tag to see where it came from.</p>
-      ${groups.map(g => { const ps = W.pages.filter(p => p.group === g), f = ps[0].f; return `<div ${f ? `data-fc="${f}"` : ''}><h3 class="lab" style="margin-top:26px">${f ? `<img src="${sym(f)}" alt="" style="height:22px">` : ''}${g}</h3><div class="instr" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ps.map(p => `<a class="ins plate" href="#codex/${p.id}" style="min-height:118px"><b style="font-size:23px">${esc(p.short)}</b><span>${esc(p.toc.filter(t => t.l === 2 && !/Sources|Verification/.test(t.t)).slice(0, 4).map(t => t.t).join(' · '))}</span></a>`).join('')}</div></div>`; }).join('')}`;
+    $('#cx-art').innerHTML = `<span class="eyebrow">The written reference · ${W.pages.length} pages</span><h1>Codex</h1><p class="pstamp">The long read behind the tools: rules, economy and every faction, section by section.</p>
+      ${groups.map(g => { const ps = W.pages.filter(p => p.group === g), f = ps[0].f; return `<div ${f ? `data-fc="${f}"` : ''}><h3 class="lab" style="margin-top:26px">${f ? `<img src="${sym(f)}" alt="" style="height:22px">` : ''}${g}</h3><div class="instr" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${ps.map(p => `<a class="ins plate" href="#codex/${p.id}" style="min-height:118px"><b style="font-size:23px">${esc(p.short)}</b><span>${esc(p.toc.filter(t => t.l === 2).slice(0, 4).map(t => t.t).join(' · '))}</span></a>`).join('')}</div></div>`; }).join('')}`;
     return; }
   if (cxPage !== page) { cxPage = page;
-    $('#cx-art').innerHTML = `<a class="cx-back" href="#codex">‹ All codex pages</a><span class="eyebrow">${esc(page.group)}</span><h1>${esc(page.title)}</h1><p class="pstamp">${esc(page.stamp)}</p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
-    $('#cx-toc').innerHTML = `<h3 class="lab">On this page</h3>` + page.toc.map(t => `<a class="l${t.l}" href="#codex/${page.id}/${t.id}">${esc(t.t)}</a>`).join('') +
-      `<label class="inl" style="margin-top:14px"><input type="checkbox" id="cx-src"${document.body.classList.contains('nosrc') ? '' : ' checked'}> Source tags</label>`; }
+    $('#cx-art').innerHTML = `<a class="cx-back" href="#codex">‹ All codex pages</a><span class="eyebrow">${esc(page.group)}</span><h1>${esc(page.title)}</h1><p class="pstamp">${esc(page.stamp)} <button class="cx-all" data-cxall>Open all sections</button></p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
+    $('#cx-toc').innerHTML = `<h3 class="lab">On this page</h3>` + page.toc.map(t => `<a class="l${t.l}" href="#codex/${page.id}/${t.id}">${esc(t.t)}</a>`).join(''); }
   const target = args[1] && document.getElementById('h-' + args[1]);
-  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); else scrollTo(0, 0);
+  if (target) { const d = target.closest('details'); if (d) d.open = true; requestAnimationFrame(() => target.scrollIntoView({ block: 'start' })); } else scrollTo(0, 0);
 };
 function cxNav(page) {
   const q = ($('#cx-q').value || '').trim().toLowerCase(), list = $('#cx-list'); list.classList.toggle('hits', q.length > 1);
@@ -349,7 +348,6 @@ document.addEventListener('change', e => {
   if (t.dataset.cond) { const [k, c] = t.dataset.cond.split('.'); S.cond[k][c] = t.checked; drawDuel(); }
   if (t.dataset.eco === 'map') { ecoState.map = +t.value; ecoCalc(); }
   if (['cx', 'cy', 'ch-heroes', 'ch-log'].includes(t.id)) scatter();
-  if (t.id === 'cx-src') document.body.classList.toggle('nosrc', !t.checked);
 });
 document.addEventListener('contextmenu', e => { const et = e.target.closest('[data-ecotile]'); if (!et) return; e.preventDefault(); const [k, i] = et.dataset.ecotile.split(':'); ecoState[k][+i] = 0; ecoInputs(); ecoCalc(); });
 document.addEventListener('mouseover', e => {
@@ -385,3 +383,4 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
 /* ---------- small screens ---------- */
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.cx-hit') && matchMedia('(max-width:760px)').matches) $('#cx-q').value = ''; });
 { let rz, wasSmall = innerWidth < 760; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const s = innerWidth < 760; if (s !== wasSmall && S.view === 'charts') scatter(); wasSmall = s; }, 150); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cxall]'); if (!b) return; const ds = $$('#cx-art details.sec'), open = ds.some(d => !d.open); ds.forEach(d => { d.open = open; }); b.textContent = open ? 'Close all sections' : 'Open all sections'; });

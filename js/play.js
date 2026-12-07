@@ -53,7 +53,7 @@ const BUILDS = {
   ],
 };
 
-// Per-faction economy lines for the Numbers tab. Values from mechanics/economy.md (game files, patch 1.0.5).
+// Per-faction economy lines for the Numbers tab. Values from mechanics/economy.md (patch 1.0.5).
 const PLAY_ECO = {
   spm: { start: '400 Req, 0 Power', hq: '310 Req + 15 Power', post: 'Auspex Shrine', posts: ['50 Req / 15 Power, 30 s', '70 / 30, 40 s', '100 / 40, 50 s'], gen: 'Power Generator: 150 Req, 10 s' },
   ork: { start: '400 Req, 0 Power, 0 Waaagh!', hq: '310 Req + 15 Power', post: "Listenin' Shack", posts: ['100 Req / 10 Power, 45 s', '200 / 10, needs 10 Waaagh!, 45 s', '300 / 30, needs 28 Waaagh!, 45 s'], gen: 'Generata: 150 Req, 5 s', extra: ['Waaagh! Banner', '70 Req. Each adds 0.66 Waaagh! a minute.'] },
@@ -128,8 +128,8 @@ function pBody() {
     <h3 class="lab">Income tax on points</h3>
     <div class="facts pn">${fact('First 300', 'Req a minute from points is kept in full.')}${fact('300 to 500', 'you keep 90%.')}${fact('500 to 800', 'you keep 67%.')}${fact('Over 800', 'you keep 34%.')}${fact('Power', 'Full up to 90 a minute, then 90%, 70% and 50% past 120.')}${fact('Upkeep', 'Every squad alive costs supply each minute. Income never drops below 50 Req.')}</div>
     <h3 class="lab">In a fight</h3>
-    <div class="facts pn">${fact('−8% a point', 'of armour above the weapon\'s AP. Every hit still does 10%.')}${fact('×0.7 moving', 'Most ranged weapons lose 30% on the move.')}${fact('×0.7 into melee', 'Shooting a squad that is locked in melee.')}${fact('−30% retreating', 'Damage taken while retreating.')}${fact('Cover 50 / 50', 'Ranged damage is split with the cover piece. Flamers and grenades mostly ignore it.')}${fact('15 s', 'to capture a point or node. Allies do not speed it up.')}${fact('25% back', 'of a wiped squad\'s cost at the default Refund setting.')}${fact('Veterancy', '10 levels, +10% max HP each.')}</div>
-    <p class="note">From the game files, patch ${esc(D.patch)}. Full working in <a href="#rules">Rules</a>, <a href="#economy">Economy</a> and the <a href="#codex/mechanics-economy">Codex</a>.</p>`;
+    <div class="facts pn">${fact('−8% a point', 'of armour above the weapon\'s AP. Every hit still does 10%.')}${fact('×0.7 moving', 'Most ranged weapons lose 30% on the move.')}${fact('×0.7 into melee', 'Shooting a squad that is locked in melee.')}${fact('−30% retreating', 'Damage taken while retreating.')}${fact('Cover 50 / 50', 'Ranged damage is split with the cover piece. Flamers and grenades mostly ignore it.')}${fact('15 s', 'to capture a point or node. Allies do not speed it up.')}${fact('25% or 50% back', 'of a wiped squad\'s cost, on the Medium or High Refund setting. Check the lobby.')}${fact('Veterancy', '10 levels, +10% max HP each.')}</div>
+    <p class="note">Game data, patch ${esc(D.patch)}. Full working in <a href="#rules">Rules</a>, <a href="#economy">Economy</a> and the <a href="#codex/mechanics-economy">Codex</a>.</p>`;
   }
 }
 

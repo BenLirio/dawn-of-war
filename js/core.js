@@ -26,7 +26,7 @@ const S = {
   mp: 0, msort: 'name', pins: [], kma: 'spm', kmb: 'ork', kmm: 'ttk', kmh: false, cf: new Set(FK), lastView: '#home', view: null,
 };
 
-/* ---------- damage rules (order read from the game code) ---------- */
+/* ---------- damage rules  ---------- */
 function armourMult(arm, ap) { return 1 - Math.min(1, Math.max(0, arm - ap) * 0.08); }
 // Effective squad DPS of att against def in one mode ('R' or 'M').
 // Attacker side first (class multiplier, hit chance, moving, cover split), then on the target the melee-specialist rule,

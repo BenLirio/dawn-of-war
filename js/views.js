@@ -28,7 +28,7 @@ VIEWS.home = () => {
     <span class="eyebrow">Strategium data-slate · patch ${esc(D.patch)} · skirmish and multiplayer</span>
     <h1>Dawn of War <em>IV</em></h1>
     <span class="sub">Field Manual</span>
-    <p>Every squad, weapon, map and rule, read from the game's own files rather than guessed. ${U.length} squads, ${weapons} weapon profiles, ${nMaps} battlefields.</p>
+    <p>Every squad, weapon, map and rule, with the real numbers behind them. ${U.length} squads, ${weapons} weapon profiles, ${nMaps} battlefields.</p>
     <div class="cta"><a class="btn" href="#roster">Open the roster</a><button class="btn ghost" data-pal>Search everything <kbd>/</kbd></button></div>
   </div>
   <h3 class="lab">Choose an army</h3>
@@ -41,7 +41,7 @@ VIEWS.home = () => {
   <div class="recs">${recordList().map(([t, u, f]) => `<a class="rec plate" data-fc="${u.f}" href="#unit/${u.id}" style="text-decoration:none"><img src="${rd(u)}" alt=""><span><small>${t}</small><b>${esc(u.name)}</b><span>${f(u)}</span></span></a>`).join('')}</div>
   <h3 class="lab">Instruments</h3>
   <div class="instr">${ins.map(([h, t, d], i) => `<a class="ins plate" href="#${h}"><small>${String(i + 1).padStart(2, '0')}</small><b>${t}</b><span>${d}</span><em>Open</em></a>`).join('')}</div>
-  <div class="prov"><span><b>Data</b> game files, build ${esc(D.version.split('\n')[0].split('.').slice(0, 2).join('.'))}, patch ${esc(D.patch)}</span><span><b>Scope</b> skirmish and multiplayer values; campaign values differ</span><span><b>Status</b> unofficial fan reference, not affiliated with the game's makers</span></div>`;
+  <div class="prov"><span><b>Data</b> game data, build ${esc(D.version.split('\n')[0].split('.').slice(0, 2).join('.'))}, patch ${esc(D.patch)}</span><span><b>Scope</b> skirmish and multiplayer values; campaign values differ</span><span><b>Status</b> unofficial fan reference, not affiliated with the game's makers</span></div>`;
 };
 
 /* ---------- roster ---------- */
