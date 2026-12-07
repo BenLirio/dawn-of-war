@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dawn of War IV Field Manual</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="v2.css?v=3">
+<link rel="stylesheet" href="v2.css?v=4">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module" src="vendor/model-viewer.min.js"></script>
 <script type="module" src="model-animations.js"></script>
@@ -14,7 +14,7 @@
 <header class="bar">
   <a class="brand" href="#home" aria-label="Dawn of War IV Field Manual, home"><img src="img/faction/FACTIONSYMBOL_IMP_M.png" alt=""><span><b>Field Manual</b><small>Dawn of War IV</small></span></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#roster" data-v="roster">Roster</a><a href="#duel" data-v="duel">Duel</a><a href="#matrix" data-v="matrix">Kill matrix</a><a href="#charts" data-v="charts">Charts</a><a href="#economy" data-v="economy">Economy</a><a href="#maps" data-v="maps">Maps</a><a href="#rules" data-v="rules">Rules</a><a href="#codex" data-v="codex">Codex</a>
+    <a href="#play" data-v="play">Play</a><a href="#roster" data-v="roster">Roster</a><a href="#duel" data-v="duel">Duel</a><a href="#matrix" data-v="matrix">Kill matrix</a><a href="#charts" data-v="charts">Charts</a><a href="#economy" data-v="economy">Economy</a><a href="#maps" data-v="maps">Maps</a><a href="#rules" data-v="rules">Rules</a><a href="#codex" data-v="codex">Codex</a>
   </nav>
   <button class="find" id="find" aria-label="Search units, maps and the codex"><span>Search everything</span><kbd>/</kbd></button>
   <div class="stamp" id="stamp"></div>
@@ -94,6 +94,8 @@
   <div class="tw" id="mapt"></div>
 </section>
 
+<section class="view" id="v-play"></section>
+
 <section class="view" id="v-rules">
   <div class="ph"><span class="eyebrow">Rules of engagement</span><h1>Rules of thumb</h1><p>The numbers worth knowing by heart. Each one is read from the game's files; the Codex has the full working.</p></div>
   <div class="facts" id="facts" style="margin-bottom:30px"></div>
@@ -115,8 +117,9 @@
 <div id="tray" hidden></div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="js/core.js?v=3"></script>
-<script src="js/views.js?v=3"></script>
-<script src="js/tools.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/views.js?v=4"></script>
+<script src="js/tools.js?v=4"></script>
+<script src="js/play.js?v=4"></script>
 </body>
 </html>
