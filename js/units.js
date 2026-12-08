@@ -16,8 +16,7 @@ function recordList() {
 VIEWS.home = () => {
   const nUp = Object.keys(upgOwners()).length, nRes = Object.keys(D.research).length, nMaps = MX ? MX.length : D.maps.length;
   const pages = [['roster', 'Squads', 'Stats, weapons and upgrades for every squad and commander'], ['upgrades', 'Upgrades', 'All wargear and research, with what each changes'],
-    ['duel', 'Duel', 'Two squads with the kit you pick, and who wins'], ['matrix', 'Kill matrix', 'Time to kill for one army against another'],
-    ['charts', 'Charts', 'Cost against HP, damage, range and speed'], ['economy', 'Economy', 'Income from what you hold, and the best next buy'],
+    ['economy', 'Economy', 'Income from what you hold, and the best next buy'],
     ['maps', 'Maps', `${nMaps} maps with points, cover and line of sight`], ['rules', 'Key numbers', 'Armour against AP, hit chances and other constants'],
     ['codex', 'Codex', 'Written notes on mechanics and factions, with sources'], ['play', 'Play', 'Build orders on a clock, and counters, for use during a match']];
   $('#v-home').innerHTML = `
@@ -284,10 +283,9 @@ function drawUnit() {
     const kills = others.map(o => [o, Engine.ttk(st, o, 'best')]).sort((a, b) => a[1] - b[1]).slice(0, 8);
     const threats = others.map(o => [o, Engine.ttk(o, st, 'best') * Math.max(o.secs, 1)]).sort((a, b) => a[1] - b[1]).slice(0, 8).map(([o]) => [o, Engine.ttk(o, st, 'best')]);
     const vsHtml = `${st.dps ? `<h2>Damage against armour</h2>${penChart(st, base)}` : ''}<div class="two"><div><h2>Kills these fastest</h2>${kills.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div><div><h2>Cheap squads that kill it</h2>${threats.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div></div>
-    <p class="note">Time to kill, one squad against one. The others are ${S.kit === 'stock' ? 'stock' : S.kit === 'best' ? 'on their best kits' : 'on your saved kits'}. <a href="#duel/${u.id}/${foe.id}/${st.enc || '-'}">Open in Duel</a></p>`;
+    <p class="note">Time to kill, one squad against one. The others are ${S.kit === 'stock' ? 'stock' : S.kit === 'best' ? 'on their best kits' : 'on your saved kits'}.</p>`;
   el.innerHTML = `
-    <div class="up-title"><img src="${sq(u)}" alt=""><div><h1>${esc(u.name)}</h1><p>${facts.join(' · ')}</p></div>
-      <span class="up-act"><a class="btn sm ghost" href="#duel/${u.id}/${foe.id}/${st.enc || '-'}">Duel</a></span></div>
+    <div class="up-title"><img src="${sq(u)}" alt=""><div><h1>${esc(u.name)}</h1><p>${facts.join(' · ')}</p></div></div>
     <div class="up-sum" id="up-sum"><span class="sum-cost"><small>${totalUp ? 'Cost with wargear' : 'Cost'}</small>${costHtml(st.total, { pop: st.pop })}</span>
       ${[['HP', fmt(st.hp), 'hp', 0], ['Armour', st.armour, 'armour', 0], ['Ranged DPS', st.r ? fmt(st.r) : '–', 'r', 1], ['Melee DPS', st.m ? fmt(st.m) : '–', 'm', 1]].map(([l, v, k, d]) => `<span><small>${l}</small><b>${v}</b>${delta(k, { d })}</span>`).join('')}</div>
     ${kitHtml}

@@ -120,7 +120,7 @@ function pBody() {
       const ans = rows.filter(x => !x.m.u.hero).slice(0, 2), early = rows.find(x => !x.m.u.hero && x.m.u.phase === 'Early' && !ans.includes(x)); if (early) ans.push(early);
       const bad = rows.filter(x => !x.m.u.hero && x.d < x.k).pop();
       return `<div class="play-c" data-fc="${P.foe}"><a class="play-e" href="#unit/${e.id}${e.enc ? '/' + e.enc : ''}"><img src="${sq(e.u)}" alt="" loading="lazy"><span><b>${esc(e.u.name)}</b><small>${fmt(e.hp)} HP · armour ${fmt(e.armour)}${e.inv ? ` · ${fmt(e.inv)}% save` : ''} · ${esc(CLS[e.cls] || e.cls)}</small></span></a>
-      <div class="play-a" data-fc="${P.me}">${ans.length ? ans.map(({ m, k, d }) => `<a href="#duel/${m.id}/${e.id}"><img src="${sq(m.u)}" alt="" loading="lazy"><span><b>${esc(m.u.name)}${m.u.phase === 'Early' ? ' <i>early</i>' : ''}</b><small>kills it in ${mmss(k)} · ${k <= d ? 'wins the duel' : 'loses one on one, ' + mmss(d)}</small></span></a>`).join('') : '<span class="note">Nothing of yours can hurt it.</span>'}</div>
+      <div class="play-a" data-fc="${P.me}">${ans.length ? ans.map(({ m, k, d }) => `<a href="#unit/${m.id}"><img src="${sq(m.u)}" alt="" loading="lazy"><span><b>${esc(m.u.name)}${m.u.phase === 'Early' ? ' <i>early</i>' : ''}</b><small>kills it in ${mmss(k)} · ${k <= d ? 'wins the duel' : 'loses one on one, ' + mmss(d)}</small></span></a>`).join('') : '<span class="note">Nothing of yours can hurt it.</span>'}</div>
       ${bad ? `<p class="play-w">Do not send <b>${esc(bad.m.u.name)}</b>: dies in ${mmss(bad.d)}, needs ${mmss(bad.k)} to kill it</p>` : ''}</div>`; }).join('')}</div>`;
   } else {
     const e = PLAY_ECO[P.me], fact = (b, s) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`;

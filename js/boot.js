@@ -1,3 +1,5 @@
+/* The Fight pages (Duel, Kill matrix, Charts) were removed on 2026-12-07; their old links land on the squad list. Their code is still in fight.js and tools.js. */
+for (const k of ['duel', 'matrix', 'charts']) VIEWS[k] = () => { location.replace('#roster'); };
 /* Field Manual V3: global events and start-up. Page-specific events live with their pages. */
 'use strict';
 let lastArgs = [];
