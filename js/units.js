@@ -316,7 +316,8 @@ document.addEventListener('click', e => {
   if (S.view === 'unit') {
     const st = view(UP.u, UP.lo);
     const o = t.closest('button[data-opt][data-si]'); if (o) { const id = o.dataset.opt || null, si = +o.dataset.si, v = Engine.slotView(st, si), it = v.items.find(x => x.id === id);
-      if (!it || it.lock || (it.on && v.kind === 'equip')) return;          // no free slot, or already the equipped weapon
+      if (!it || it.lock || (it.on && it.def)) return;          // no free slot, or already the as-built weapon
+      if (it.on && v.kind === 'equip') { const d = v.items.find(x => x.def); setLo(Engine.toggle(st, si, d ? d.id : null), true); return; }   // clicking the equipped weapon again goes back to the as-built one
       setLo(Engine.toggle(st, si, id), true); return; }
     const vb = t.closest('[data-vet]'); if (vb) { setLo({ ...st.lo, v: +vb.dataset.vet }, true); return; }
     const ab = t.closest('[data-att]'); if (ab) { setLo({ ...st.lo, c: st.lo.c === ab.dataset.att ? '' : ab.dataset.att }, true); return; }

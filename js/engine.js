@@ -183,6 +183,7 @@ const Engine = (() => {
   function toggle(st, si, id) {
     const lo = { ...st.lo, p: [...st.lo.p] }, s = st.slots[si];
     const drop = x => { const i = lo.p.lastIndexOf(x); if (i >= 0) lo.p.splice(i, 1); };
+    if (id == null && st.converts.length) { lo.p = lo.p.filter(x => !isConvert(x)); return resolve(lo).lo; }   // back to the squad as built
     if (isConvert(id)) {
       const t = convertTarget(id);
       lo.p = lo.p.filter(x => !isConvert(x));
@@ -213,7 +214,9 @@ const Engine = (() => {
     const items = opts.map(o => ({ id: o.u, o, on: isOn(o.u), def: false, lock: '' }));
     const anyOn = items.some(i => i.on);
     if (kind === 'equip') {
-      if (s.pre && !items.some(i => i.id === s.pre)) items.unshift({ id: s.pre, o: { u: s.pre }, on: !anyOn, def: true, lock: '' });
+      const swapped = st.converts.length && s.pre && isConvert(s.pre) && convertTarget(s.pre) === st.defId;   // this def is itself the result of a swap
+      if (swapped) items.unshift({ id: null, o: null, on: false, def: true, lock: '' });
+      else if (s.pre && !items.some(i => i.id === s.pre)) items.unshift({ id: s.pre, o: { u: s.pre }, on: !anyOn, def: true, lock: '' });
       else if (!s.pre) items.unshift({ id: null, o: null, on: !anyOn, def: true, lock: '' });
       else { const d = items.find(i => i.id === s.pre); d.def = true; if (!anyOn) d.on = true; }
     }
