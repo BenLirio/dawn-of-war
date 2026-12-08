@@ -668,3 +668,16 @@ details.more[open]>summary{margin-bottom:6px}
   .up-act{margin-left:0;flex-basis:100%}
   .up-act .btn{flex:1}
 }
+
+/* ---------- squad page as one page ---------- */
+.crumb{display:inline-block;margin-bottom:8px;font-size:14px;color:var(--dim);text-decoration:none} .crumb:hover{color:var(--accent)}
+.h-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.h-row .up-presets{margin:0;font-weight:400}
+.up-main>h2{margin-top:26px}
+.up-sum+.h-row{margin-top:14px}
+details.more .two h2,details.more>h2{margin-top:10px}
+@media (min-width:1100px){
+  .up-grid>.crumb{grid-column:2;margin-bottom:-18px;justify-self:start}
+  .up-grid>.up-side{grid-column:1;grid-row:1 / span 2}
+  .up-grid>.up-main{grid-column:2}
+}

@@ -142,7 +142,7 @@ function togglePin(id) {
 }
 
 /* ---------- search palette ---------- */
-const PAGES = [['roster', 'Squads', 'Every squad and commander'], ['upgrades', 'Upgrades', 'Wargear and research'], ['compare', 'Compare', 'Up to four squads side by side'], ['duel', 'Duel', 'Two squads, who drops first'], ['matrix', 'Kill matrix', 'One army against another'],
+const PAGES = [['roster', 'Squads', 'Every squad and commander'], ['upgrades', 'Upgrades', 'Wargear and research'], ['duel', 'Duel', 'Two squads, who drops first'], ['matrix', 'Kill matrix', 'One army against another'],
   ['charts', 'Charts', 'Cost against value'], ['economy', 'Economy', 'Income calculator'], ['maps', 'Maps', 'Tactical maps'], ['rules', 'Key numbers', 'Armour, hit chances, constants'], ['codex', 'Codex', 'The written reference'], ['play', 'Play', 'Build orders and counters during a match']];
 let palSel = 0, palItems = [];
 function hl(text, q) { const i = text.toLowerCase().indexOf(q); return i < 0 || !q ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)); }
@@ -188,7 +188,7 @@ function palGo(i) { const it = palItems[i]; if (!it) return; $('#pal').close(); 
 const VIEWS = {};   // name -> render(args); filled in by the page scripts
 // Each page belongs to one top-level section; sections with more than one page get a tab row.
 const GROUP = { home: 'home', roster: 'units', faction: 'units', unit: 'units', upgrades: 'units', compare: 'units', duel: 'fight', matrix: 'fight', charts: 'fight', economy: 'economy', maps: 'maps', rules: 'rules', codex: 'rules', play: 'play' };
-const SUBS = { units: [['roster', 'Squads'], ['upgrades', 'Wargear'], ['compare', 'Compare']], fight: [['duel', 'Duel'], ['matrix', 'Kill matrix'], ['charts', 'Charts']], rules: [['rules', 'Key numbers'], ['codex', 'Codex']] };
+const SUBS = { units: [['roster', 'Squads'], ['upgrades', 'Wargear']], fight: [['duel', 'Duel'], ['matrix', 'Kill matrix'], ['charts', 'Charts']], rules: [['rules', 'Key numbers'], ['codex', 'Codex']] };
 function drawSub() {
   const el = $('#sub'), items = SUBS[GROUP[S.view]]; el.hidden = !items; if (!items) return;
   const here = S.view === 'unit' || S.view === 'faction' ? 'roster' : S.view;
