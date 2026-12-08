@@ -112,12 +112,12 @@ VIEWS.unit = args => {
   if (args[1] && args[1][0] === '~') { focus = args[1].slice(1); lo = loWith(u, focus); }
   else lo = args[1] ? Engine.decode(u.id, args[1]) : kitLo(u);
   const fresh = UP.u !== u || !$('#up-dyn');
-  UP = { u, lo, focus }; setTheme(u.f);
+  UP = { u, lo, focus, more: UP.u === u ? UP.more : undefined }; setTheme(u.f);
   if (focus) S.ut = 'kit';
   if (fresh) {
     const fl = facUnits(u.f), fi = fl.indexOf(u), prev = fl[(fi - 1 + fl.length) % fl.length], next = fl[(fi + 1) % fl.length];
     $('#v-unit').innerHTML = `<div class="up" data-fc="${u.f}">
-      <div class="up-nav"><a href="${S.lastView && !S.lastView.startsWith('#unit') ? S.lastView : '#roster'}">‹ Back</a><span class="sp"></span><a href="#unit/${prev.id}">‹ ${esc(prev.name)}</a><a href="#unit/${next.id}">${esc(next.name)} ›</a></div>
+      <div class="up-nav"><a href="${S.lastView && !S.lastView.startsWith('#unit') ? S.lastView : '#roster'}">‹ Back</a><span class="sp"></span><a href="#unit/${prev.id}" title="${esc(prev.name)}" aria-label="Previous: ${esc(prev.name)}">‹ Prev</a><a href="#unit/${next.id}" title="${esc(next.name)}" aria-label="Next: ${esc(next.name)}">Next ›</a></div>
       <div class="up-grid"><div class="up-side">${u.mdl ? mv(u) : `<div class="stage"><img src="${sq(u)}" alt=""></div>`}</div><div class="up-main" id="up-dyn"></div></div></div>`;
   }
   drawUnit();
@@ -197,8 +197,8 @@ function optCard(u, st, v, it, mode = 'pick') {
   }
   let chips = [];
   if (!(it.def && it.on)) {
-    if (it.on) { const defIt = v.items.find(x => x.def), other = v.kind === 'equip' ? (defIt ? view(u, Engine.toggle(st, v.si, defIt.id)) : null) : view(u, Engine.toggle(st, v.si, id)); if (other) chips = deltaChips(other, st); }
-    else if (!it.lock) chips = deltaChips(withNeeds(st, o), view(u, Engine.toggle(st, v.si, id)));
+    if (it.on) { const defIt = v.items.find(x => x.def), other = v.kind === 'equip' ? (defIt ? view(u, Engine.toggle(st, v.si, defIt.id)) : null) : view(u, Engine.toggle(st, v.si, id)); if (other) chips = deltaChips(other, st, { noWeapons: 1 }); }
+    else if (!it.lock) chips = deltaChips(withNeeds(st, o), view(u, Engine.toggle(st, v.si, id)), { noWeapons: 1 });
   }
   const abil = up.ab.map(a => D.abilities[a]);
   const vetShort = o.vet && st.lo.v < o.vet, resShort = (o.res || []).filter(r => !st.lo.r.includes(r));
@@ -259,18 +259,18 @@ function drawUnit() {
   const curPreset = presets.find(p => sameLo(p[2], st.lo));
   const totalUp = st.cost.req || st.cost.pow || st.cost.dom;
   const foe = S.b !== u ? S.b : S.a, pinned = S.pins.includes(u.id);
-  const facts = [F[u.f].name, u.hero ? 'Commander' : u.tl, CLS[st.cls] || st.cls, def.role, st.defId !== u.id ? def.n : '', st.mspec ? 'melee specialist (takes 30% less melee damage)' : '', st.fly ? 'flying' : '', st.stealth ? 'stealth' : ''].filter(Boolean).map(esc);
-  const build = [u.buildNote ? 'Build ' + esc(u.buildNote) + (/^[\d.]+$/.test(u.buildNote) ? ' s' : '') : '', upk ? 'upkeep ' + upk + ' a minute' : '', esc(u.costNote || '')].filter(Boolean);
+  const facts = [F[u.f].name, u.hero ? 'Commander' : u.tl, CLS[st.cls] || st.cls, st.defId !== u.id ? def.n : ''].filter(Boolean).map(esc);
+  const traits = [st.mspec ? 'melee specialist (takes 30% less melee damage)' : '', st.fly ? 'flying' : '', st.stealth ? 'stealth' : ''].filter(Boolean);
+  const row = (label, val) => val ? `<div><dt>${label}</dt><dd>${val}</dd></div>` : '';
   let body = '';
   if (tab === 'stats') {
-    body = `<dl class="kv wide">${stat('Invulnerable save', st.inv ? st.inv + '%' : 'none', 'inv', { d: 0, unit: '%' })}${stat('Models', fmt(st.models), 'models', { d: 0 })}${stat('Range', st.range ? fmt(st.range) : 'melee', 'range', { d: 0 })}${stat('Speed', fmt(st.speed), 'speed')}
-      ${stat('Sight', fmt(st.vision), 'vision', { d: 0 })}${stat('Armour of Contempt', st.aoc ? fmt(st.aoc) : 'none', 'aoc', { d: 0 })}${stat('Toughness', fmt(st.ehp), 'ehp', { d: 0, tip: 'HP divided by the share of AP 1 damage that gets through' })}${stat('Income-seconds', Math.round(st.secs) || '?', 'secs', { d: 0, lowGood: 1, tip: 'The cost, upgrades included, in seconds of base income' })}</dl>
-    <p class="note">Toughness is HP divided by the share of AP 1 damage that gets through. Income-seconds is the cost in seconds of base income.</p>
+    body = `<dl class="kv wide">${stat('Models', fmt(st.models), 'models', { d: 0 })}${stat('Range', st.range ? fmt(st.range) : 'melee', 'range', { d: 0 })}${stat('Speed', fmt(st.speed), 'speed')}${stat('Sight', fmt(st.vision), 'vision', { d: 0 })}
+      ${st.inv || base.inv ? stat('Invulnerable save', st.inv ? st.inv + '%' : 'none', 'inv', { d: 0, unit: '%' }) : ''}${st.aoc || base.aoc ? stat('Armour of Contempt', st.aoc ? fmt(st.aoc) : 'none', 'aoc', { d: 0 }) : ''}
+      ${row('Role', esc(def.role || ''))}${row('Traits', esc(traits.join(', ')))}${row('Build time', u.buildNote ? esc(u.buildNote) + (/^[\d.]+$/.test(u.buildNote) ? ' s' : '') : '')}${row('Upkeep a minute', esc(upk))}${row('Also costs', esc(u.costNote || ''))}</dl>
     <h2>Weapons</h2>
     <div class="wlist">${st.weapons.map(x => weaponRow(x, base)).join('')}</div>
-    <p class="note">Whole-squad figures. Dimmed rows are abilities, charges or alternate fire modes and are not counted in DPS.${st.weapons.some(x => x.w.k === 'estimate' && x.sus) ? ' Single-shot weapons are averaged over their cooldown.' : ''}${st.weapons.some(x => x.w.k === 'area') ? ' Flamer damage is per model in the cone.' : ''}</p>
+    <p class="note">Whole-squad figures. Dimmed rows are not counted in DPS.</p>
     ${st.abil.length ? `<h2>Abilities</h2><div class="alist">${st.abil.map(x => { const a = D.abilities[x.a], up = D.upgrades[x.from]; return `<div class="arow">${icoHtml(a.i || (up && up.i), 'sm')}<div><b>${esc(a.n)}</b><span class="meta">${abilMeta(a)} · ${x.src === 'upgrade' ? 'from ' + esc(up.n) : x.src === 'attach' ? 'when attached to a squad' : 'built in'}</span>${a.lines.length ? `<span class="o-lines">${a.lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>` : a.d ? `<span class="desc">${lines(a.d).join(' · ')}</span>` : ''}</div></div>`; }).join('')}</div>` : ''}
-    ${st.dps ? `<h2>Damage against armour</h2>${penChart(st, base)}` : ''}
     ${W ? `<p class="note"><a href="#codex/factions-${F[u.f].wiki}-${u.hero ? 'commanders' : 'units'}">Codex notes on ${F[u.f].name} ${u.hero ? 'commanders' : 'units'}</a></p>` : ''}`;
   } else if (tab === 'kit') {
     const svs = slotViews(st), groups = svs.filter(v => v.kind !== 'fixed'), built = svs.filter(v => v.kind === 'fixed' && v.items.length);
@@ -278,26 +278,26 @@ function drawUnit() {
     const res = Object.entries(D.research).filter(([, r]) => r.f === u.f).map(([id, r]) => { const on = st.lo.r.includes(id), lo2 = { ...st.lo, r: on ? st.lo.r.filter(x => x !== id) : [...st.lo.r, id] }, o = view(u, lo2); const ch = on ? deltaChips(o, st) : deltaChips(st, o); return { id, r, on, ch }; }).filter(x => x.ch.length || x.on);
     const vetMax = Math.max(0, ...Object.values(def.vet).map(a => a.length));
     const vetLine = n => n ? Object.entries(def.vet).map(([k, a]) => `+${Math.round(a[n - 1] * 100)}% ${{ hp: 'HP', dmg: 'damage' }[k] || k}`).join(', ') : 'no bonus';
-    body = `${groups.length ? wargearGrid(u, st, groups) + '<p class="note">Laid out as the in-game Wargear menu (U): each column is one slot, with its options stacked above it. Click an option to equip it, and again to take it off.</p>' + slotList(u, st, groups) : '<p class="note">No Wargear.</p>'}
-    ${built.length ? `<section class="slot"><h3>Built in <small>comes with the squad</small></h3><div class="opts">${built.map(v => builtCard(v.items[0].id, v.s)).join('')}</div></section>` : ''}
+    const extraOn = st.lo.v || st.lo.c || st.lo.r.length;
+    body = `<div class="tools up-presets"><span class="seg">${presets.map(([k, t]) => `<button data-preset="${k}" aria-pressed="${!!curPreset && curPreset[0] === k}"${k === 'mine' && !mine[u.id] ? ' disabled title="Equip anything and it is saved here"' : ''}>${t}</button>`).join('')}</span>${curPreset ? '' : '<span class="note">Custom</span>'}${st.vetNeed > st.lo.v ? `<span class="note warn">Needs veterancy ${st.vetNeed}</span>` : ''}</div>
+    ${groups.length ? wargearGrid(u, st, groups) + '<p class="note">Same layout as the in-game Wargear menu. Click an option to equip it, again to take it off.</p>' + slotList(u, st, groups) : '<p class="note">No Wargear.</p>'}
+    <details class="more" id="up-more"${UP.more ?? extraOn ? ' open' : ''}><summary>Veterancy, attached commander and research${extraOn ? ' <small>in use</small>' : ''}</summary>
     ${vetMax ? `<section class="slot"><h3>Veterancy <small>${st.lo.v ? `level ${st.lo.v}: ${vetLine(st.lo.v)}${def.xp[st.lo.v - 1] ? `, ${fmt(def.xp.slice(0, st.lo.v).reduce((a, b) => a + b, 0))} XP in total` : ''}` : 'earned from damage dealt'}</small></h3>
       <div class="chips vet">${[...Array(vetMax + 1).keys()].map(n => `<button class="chip${n && st.vetNeed === n ? ' need' : ''}" data-vet="${n}" aria-pressed="${st.lo.v === n}">${n}</button>`).join('')}</div></section>` : ''}
     ${att.length ? `<section class="slot"><h3>Attached commander <small>only the commander's built-in bonus is counted</small></h3><div class="opts">${att.map(c => { const a = attachInfo(c); return `<button class="opt" data-att="${c.id}" aria-pressed="${st.lo.c === c.id}"><span class="ico sm"><img src="${sq(c)}" alt=""></span><span class="o-main"><span class="o-top"><b>${esc(c.name)}</b>${a ? `<span class="o-meta">${esc(a.n)}</span>` : ''}</span>${a ? `<span class="o-lines">${a.lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>` : ''}</span><span class="o-check"></span></button>`; }).join('')}</div></section>` : ''}
-    ${res.length ? `<section class="slot"><h3>Research <small>costs time only</small></h3><div class="opts">${res.map(x => `<button class="opt" data-res="${x.id}" aria-pressed="${x.on}">${icoHtml(x.r.i, 'sm')}<span class="o-main"><span class="o-top"><b>${esc(x.r.n)}</b><span class="o-meta">${fmt(x.r.t)}s${x.r.at.length ? ' · ' + esc(x.r.at[0]) : ''}${x.r.req.length ? ' · needs ' + esc(x.r.req.join(', ')) : ''}</span></span><span class="o-fx">${x.ch.join('')}</span></span><span class="o-check"></span></button>`).join('')}</div></section>` : ''}`;
+    ${res.length ? `<section class="slot"><h3>Research <small>costs time only</small></h3><div class="opts">${res.map(x => `<button class="opt" data-res="${x.id}" aria-pressed="${x.on}">${icoHtml(x.r.i, 'sm')}<span class="o-main"><span class="o-top"><b>${esc(x.r.n)}</b><span class="o-meta">${fmt(x.r.t)}s${x.r.at.length ? ' · ' + esc(x.r.at[0]) : ''}${x.r.req.length ? ' · needs ' + esc(x.r.req.join(', ')) : ''}</span></span><span class="o-fx">${x.ch.join('')}</span></span><span class="o-check"></span></button>`).join('')}</div></section>` : ''}</details>`;
   } else {
     const others = U.filter(o => o.id !== u.id && !o.hero).map(o => cur(o));
     const kills = others.map(o => [o, Engine.ttk(st, o, 'best')]).sort((a, b) => a[1] - b[1]).slice(0, 8);
     const threats = others.map(o => [o, Engine.ttk(o, st, 'best') * Math.max(o.secs, 1)]).sort((a, b) => a[1] - b[1]).slice(0, 8).map(([o]) => [o, Engine.ttk(o, st, 'best')]);
-    body = `<div class="two"><div><h2>Kills these fastest</h2>${kills.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div><div><h2>Cheap squads that kill it</h2>${threats.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div></div>
-    <p class="note">Time to kill, one squad against one, using the better of ranged or melee. This squad has the kit above; the others are ${S.kit === 'stock' ? 'stock' : S.kit === 'best' ? 'on their best kits' : 'on your saved kits'}.</p>`;
+    body = `${st.dps ? `<h2>Damage against armour</h2>${penChart(st, base)}` : ''}<div class="two"><div><h2>Kills these fastest</h2>${kills.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div><div><h2>Cheap squads that kill it</h2>${threats.map(([o, t]) => urow(o.u, mmss(t), '', o.enc)).join('')}</div></div>
+    <p class="note">Time to kill, one squad against one. The others are ${S.kit === 'stock' ? 'stock' : S.kit === 'best' ? 'on their best kits' : 'on your saved kits'}. <a href="#duel/${u.id}/${foe.id}/${st.enc || '-'}">Open in Duel</a></p>`;
   }
   el.innerHTML = `
-    <div class="up-title"><img src="${sq(u)}" alt=""><div><h1>${esc(u.name)}</h1><p>${facts.join(' · ')}</p>${build.length ? `<p>${build.join(' · ')}</p>` : ''}</div></div>
-    <div class="up-sum" id="up-sum"><span class="sum-cost"><small>${totalUp ? 'Cost with upgrades' : 'Cost'}</small>${costHtml(st.total, { pop: st.pop })}${totalUp ? `<em>${costHtml(st.cost, { plus: 1 })}${st.time ? `, ${fmt(st.time)}s to fit` : ''}</em>` : ''}</span>
+    <div class="up-title"><img src="${sq(u)}" alt=""><div><h1>${esc(u.name)}</h1><p>${facts.join(' · ')}</p></div>
+      <span class="up-act"><a class="btn sm ghost" href="#duel/${u.id}/${foe.id}/${st.enc || '-'}">Duel</a><button class="btn sm ghost" data-pin="${u.id}" data-pin-label aria-pressed="${pinned}">${pinned ? 'In compare' : 'Compare'}</button></span></div>
+    <div class="up-sum" id="up-sum"><span class="sum-cost"><small>${totalUp ? 'Cost with wargear' : 'Cost'}</small>${costHtml(st.total, { pop: st.pop })}</span>
       ${[['HP', fmt(st.hp), 'hp', 0], ['Armour', st.armour, 'armour', 0], ['Ranged DPS', st.r ? fmt(st.r) : '–', 'r', 1], ['Melee DPS', st.m ? fmt(st.m) : '–', 'm', 1]].map(([l, v, k, d]) => `<span><small>${l}</small><b>${v}</b>${delta(k, { d })}</span>`).join('')}</div>
-    <div class="tools up-presets"><span class="kitseg"><small>Loadout</small><span class="seg">${presets.map(([k, t]) => `<button data-preset="${k}" aria-pressed="${!!curPreset && curPreset[0] === k}"${k === 'mine' && !mine[u.id] ? ' disabled title="Fit any upgrade and it is saved here"' : ''}>${t}</button>`).join('')}</span></span>
-      ${curPreset ? '' : '<span class="note">Custom</span>'}${st.vetNeed > st.lo.v ? `<span class="note warn">Needs veterancy ${st.vetNeed}</span>` : ''}
-      <span class="sp"></span><a class="btn sm ghost" href="#duel/${u.id}/${foe.id}/${st.enc || '-'}">Duel</a><button class="btn sm ghost" data-pin="${u.id}" data-pin-label aria-pressed="${pinned}">${pinned ? 'In compare' : 'Compare'}</button><button class="btn sm ghost" data-share>Copy link</button></div>
     <div class="utabs" role="tablist">${UTABS.map(([k, t]) => `<button role="tab" data-ut="${k}" aria-selected="${k === tab}">${t}${k === 'kit' && st.lo.p.length ? ` <small>${st.lo.p.length}</small>` : ''}</button>`).join('')}</div>
     ${body}`;
 }
@@ -422,3 +422,6 @@ VIEWS.compare = args => {
 // Pointing at a tile in the Wargear grid marks its row in the list below.
 document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('.wt'); document.querySelectorAll('.opt.hl').forEach(x => x.classList.remove('hl'));
   if (t) { const r = document.querySelector(`.opt[data-opt="${CSS.escape(t.dataset.opt)}"][data-si="${t.dataset.si}"]`); if (r) r.classList.add('hl'); } });
+
+// Remember whether the extra-bonuses fold on the squad page is open across redraws.
+document.addEventListener('toggle', e => { if (e.target.id === 'up-more') UP.more = e.target.open; }, true);

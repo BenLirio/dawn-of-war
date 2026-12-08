@@ -654,3 +654,17 @@ sup.src:hover{color:var(--accent)}
   .opt{padding:11px 6px}
   .wg-col{width:62px} .wg-col.wide{width:92px} .wt,.wg-slot{height:50px}
 }
+
+/* ---------- squad page, simplified ---------- */
+.up-title{align-items:center}
+.up-act{margin-left:auto;display:flex;gap:8px;flex:none}
+details.more{margin-top:6px;border-top:1px solid var(--line)}
+details.more>summary{padding:12px 0;cursor:pointer;font-weight:600}
+details.more>summary small{font-weight:500;font-size:12px;color:var(--on-accent);background:var(--accent);border-radius:9px;padding:0 6px;margin-left:6px}
+details.more[open]>summary{margin-bottom:6px}
+.up-presets{margin-bottom:12px}
+@media (max-width:759px){
+  .up-title{flex-wrap:wrap}
+  .up-act{margin-left:0;flex-basis:100%}
+  .up-act .btn{flex:1}
+}
