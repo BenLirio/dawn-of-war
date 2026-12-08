@@ -15,7 +15,7 @@ function recordList() {
 }
 VIEWS.home = () => {
   const nUp = Object.keys(upgOwners()).length, nRes = Object.keys(D.research).length, nMaps = MX ? MX.length : D.maps.length;
-  const pages = [['roster', 'Squads', 'Stats, weapons and upgrades for every squad and commander'], ['upgrades', 'Upgrades', 'All wargear and research, with what each changes'],
+  const pages = [['roster', 'Squads', 'Stats, weapons and wargear for every squad and commander'], ['upgrades', 'Research', 'What each research item changes, by faction'],
     ['economy', 'Economy', 'Income from what you hold, and the best next buy'],
     ['maps', 'Maps', `${nMaps} maps with points, cover and line of sight`], ['rules', 'Key numbers', 'Armour against AP, hit chances and other constants'],
     ['codex', 'Codex', 'Written notes on mechanics and factions, with sources'], ['play', 'Play', 'Build orders on a clock, and counters, for use during a match']];
@@ -27,7 +27,7 @@ VIEWS.home = () => {
   <div class="gates">${FK.map(f => { const us = facUnits(f), h = us.filter(u => u.hero).length; return `
     <div class="gate" data-fc="${f}"><a class="gate-art" href="#roster/${f}" tabindex="-1" aria-hidden="true"><img src="img/renders/${F[f].fig}.webp" alt=""></a>
       <div><a class="gate-n" href="#roster/${f}"><img src="${sym(f)}" alt="">${F[f].name}</a><span>${plural(us.length - h, 'squad')}, ${plural(h, 'commander')}</span>
-        <span class="gate-l"><a href="#faction/${f}">Overview</a><a href="#upgrades/wargear/${f}">Upgrades</a><a href="#upgrades/research/${f}">Research</a></span></div></div>`; }).join('')}</div>
+        <span class="gate-l"><a href="#faction/${f}">Overview</a><a href="#roster/${f}">Squads</a><a href="#upgrades/research/${f}">Research</a></span></div></div>`; }).join('')}</div>
   <h2>Records</h2>
   <div class="tools">${kitSeg()}</div>
   <div class="recs">${recordList().map(([t, x, f]) => `<div><small>${t}</small>${urow(x.u, f(x), 'flat', x.enc)}</div>`).join('')}</div>
@@ -86,7 +86,7 @@ VIEWS.faction = args => {
   <div class="tools">${fchips('data-fac', f, false)}</div>
   <div class="fac-head" data-fc="${f}"><img class="fig" src="img/renders/${m.fig}.webp" alt=""><div><h1>${m.name}</h1>
     <p>${wf && wf.lede && wf.lede.length > 80 ? wf.lede : m.line}</p>
-    <p class="fac-links"><a class="btn sm" href="#roster/${f}">${plural(us.length, 'squad')}</a><a class="btn sm ghost" href="#upgrades/wargear/${f}">${nUp} upgrades</a><a class="btn sm ghost" href="#upgrades/research/${f}">${res.length} research</a>${others.map(o => `<a class="btn sm ghost" href="#matrix/${f}/${o}">vs ${F[o].short}</a>`).join('')}</p></div></div>
+    <p class="fac-links"><a class="btn sm" href="#roster/${f}">${plural(us.length, 'squad')}</a><a class="btn sm ghost" href="#upgrades/research/${f}">${res.length} research</a></p></div></div>
   <div class="tools">${kitSeg()}</div>
   <dl class="kv wide">${row('Resources', m.res)}${row('Squads', `${troops.length}, plus ${plural(heroes.length, 'commander')}`)}${row('Average squad HP', fmt(avg('hp')))}${row('Average armour', avg('armour').toFixed(1) + ' of 10')}
     ${row('Average squad cost', mmss(avg('secs')) + ' of base income')}${row('Most HP', `<a href="#unit/${top('hp').id}">${esc(top('hp').name)}</a>, ${fmt(top('hp').hp)}`)}${row('Most damage', `<a href="#unit/${top('dps').id}">${esc(top('dps').name)}</a>, ${fmt(top('dps').dps)} DPS`)}</dl>
@@ -344,20 +344,15 @@ function upKind(up, u) {
   return 'gear';
 }
 VIEWS.upgrades = args => {
-  if (args[0] === 'research' || args[0] === 'wargear') S.utab = args[0];
+  S.utab = 'research';   // wargear is shown on each squad's own page; this page lists research only
   if (args[1] && (F[args[1]] || args[1] === 'all')) S.uf = args[1];
-  $('#v-upgrades').innerHTML = `${pageHead('Upgrades', '', true)}
-    <div class="tools"><span class="seg">${[['wargear', 'Squad upgrades'], ['research', 'Research']].map(([k, t]) => `<button data-utab="${k}" aria-pressed="${S.utab === k}">${t}</button>`).join('')}</span>
+  $('#v-upgrades').innerHTML = `${pageHead('Research', 'Researched at buildings. It costs time, not resources.')}
+    <div class="tools">
       ${S.utab === 'wargear' ? `<label class="inl">Type <select id="ukind">${UKINDS.map(([k, t]) => `<option value="${k}"${S.ukind === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
       <span class="sp"></span><input type="search" id="uq" placeholder="Filter by name or effect" aria-label="Filter upgrades" value="${esc(S.uq)}"></div>
     <div class="tools">${fchips('data-uf', S.uf)}</div>
     <div id="ug-out"></div>
-    <details class="howto"><summary>How upgrades work</summary>
-      <p><b>Squad upgrades</b> are bought on a squad in the field, from its Wargear menu. They cost resources and take a few seconds to fit. Some slots let you swap later for the price of the other option; others are a one-time choice.</p>
-      <p><b>Squad-size upgrades</b> add models, which raises HP and damage together. Most need a veterancy level, a higher base tier or research first.</p>
-      <p><b>Veterancy</b> comes from dealing damage. Every level adds maximum HP (and damage for Space Marines), and unlocks some upgrades.</p>
-      <p><b>Research</b> is bought at buildings, costs only time, and lasts the match.</p>
-      <p><b>Commanders</b> choose wargear and traits the same way, and give a bonus to the squad they attach to.</p></details>`;
+`;
   drawUpgrades();
 };
 function drawUpgrades() {
