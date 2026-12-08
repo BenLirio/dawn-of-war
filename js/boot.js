@@ -2,7 +2,7 @@
 'use strict';
 let lastArgs = [];
 { const show0 = show; show = (name, args) => { lastArgs = args || []; show0(name, args); }; }      // remember the arguments so a page can be redrawn in place
-const redraw = () => { if (S.view) { VIEWS[S.view](lastArgs); drawTray(); } };
+const redraw = () => { if (S.view) VIEWS[S.view](lastArgs); };
 
 document.addEventListener('click', e => {
   const t = e.target;
@@ -24,8 +24,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); palGo(palSel); }
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('span[data-pin]')) { e.preventDefault(); togglePin(e.target.dataset.pin); return; }
-  if (S.view === 'unit' && !typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && typeof unitStep === 'function') unitStep(e.key === 'ArrowRight' ? 1 : -1);
+    if (S.view === 'unit' && !typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && typeof unitStep === 'function') unitStep(e.key === 'ArrowRight' ? 1 : -1);
 });
 window.addEventListener('hashchange', route);
 
@@ -35,4 +34,4 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
   if (ix.status === 'fulfilled') MX = ix.value;
   if (wk.status === 'fulfilled') { W = wk.value; W.byId = Object.fromEntries(W.pages.map(p => [p.id, p])); }
   route();
-}).catch(err => { $('#v-home').classList.add('on'); $('#v-home').innerHTML = `<div class="ph"><span class="eyebrow">No signal</span><h1>Data not loaded</h1><p>Could not load data.json (${esc(err.message)}). Serve this folder over HTTP rather than opening the file directly.</p></div>`; console.error(err); });
+}).catch(err => { $('#v-home').classList.add('on'); $('#v-home').innerHTML = `<div class="ph"><h1>Data not loaded</h1><p>Could not load the data (${esc(err.message)}). Reload the page to try again.</p></div>`; console.error(err); });

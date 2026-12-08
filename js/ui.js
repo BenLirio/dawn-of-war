@@ -61,8 +61,8 @@ const kitLo = (u, kit = S.kit) => kit === 'best' ? bestLo(u) : kit === 'mine' ? 
 const cur = (u, kit) => view(u, kitLo(u, kit));            // the squad as the current kit setting shows it
 function saveMine(u, lo) { const e = Engine.encode(lo); if (e) mine[u.id] = e; else delete mine[u.id]; store.set('mine', mine); }
 function setKit(k) { S.kit = k; store.set('kit', k); rank(); }
-const KITS = [['stock', 'Stock', 'As built, no upgrades'], ['best', 'Best kit', 'The wargear that adds the most damage, every squad-size upgrade taken'], ['mine', 'My kits', 'The loadouts you saved on each squad page']];
-const kitSeg = () => `<span class="seg kitseg" role="group" aria-label="Loadout shown">${KITS.map(([k, t, d]) => `<button data-kit="${k}" aria-pressed="${S.kit === k}" title="${d}">${t}</button>`).join('')}</span>`;
+const KITS = [['stock', 'Stock', 'As built, no upgrades'], ['best', 'Best kit', 'The wargear that adds the most damage, with every squad-size upgrade'], ['mine', 'My kits', 'The loadouts you saved on each squad page']];
+const kitSeg = () => `<span class="kitseg" role="group" aria-label="Loadouts shown"><small>Loadouts</small><span class="seg">${KITS.map(([k, t, d]) => `<button data-kit="${k}" aria-pressed="${S.kit === k}" title="${d}">${t}</button>`).join('')}</span></span>`;
 
 /* ---------- data ---------- */
 const RANKED = ['hp', 'armour', 'r', 'm', 'dps', 'range', 'speed', 'secs', 'ehp'];
@@ -77,7 +77,7 @@ function prep() {
   rank();
   S.a = byId.unit_nec_warrior_gaussflayer_default || U[0]; S.b = byId.unit_spm_intercessor_boltrifle_default || U[1];
   S.pins = store.get('pins', []).filter(id => byId[id]);
-  $('#stamp').innerHTML = `Patch <b>${esc(D.patch)}</b> · build <b>${esc(D.version.split('.').slice(0, 2).join('.'))}</b>`;
+  $('#foot').textContent = `Patch ${D.patch}, build ${D.version.split('.').slice(0, 2).join('.')}. Skirmish and multiplayer values; campaign values differ. Unofficial fan reference, not affiliated with the game's makers.`;
 }
 const facUnits = f => U.filter(u => u.f === f);
 // every squad that is offered an upgrade, for the upgrade browser and search
@@ -93,7 +93,7 @@ function upgOwners() {
 }
 
 /* ---------- shared markup ---------- */
-const RES_ICON = { req: ['Requisition', 'Requisition'], pow: ['Power', 'Power'], dom: ['Dominion', 'Dominion'], pop: ['Population', 'Population'] };
+const RES_ICON = { req: ['Requisition', 'Requisition'], pow: ['Power', 'Power'], dom: ['DominionPoint_Default', 'Dominion'], pop: ['Population', 'Population'] };
 const resIcon = k => `<img class="ri" src="${hud(RES_ICON[k][0])}" alt="${RES_ICON[k][1]}">`;
 // c: {req,pow,dom,waaagh}; opts.pop adds population; opts.plus prefixes each amount with + (an upgrade's extra cost)
 function costHtml(c, o = {}) {
@@ -107,20 +107,19 @@ function costHtml(c, o = {}) {
   return `<span class="cost">${p.join('') || '<span class="free">free</span>'}</span>`;
 }
 const icoHtml = (i, cls = '') => `<span class="ico ${cls}">${i ? `<img src="${upi(i)}" alt="" loading="lazy">` : '<i></i>'}</span>`;
+// One squad as a compact row-card: the in-game icon, name, cost and the three headline numbers for the current loadout setting.
 function unitCard(u) {
-  const v = cur(u), s = stock(u), pinned = S.pins.includes(u.id), up = v.upgraded;
-  const bar = (label, k, max, val) => `<span>${label}</span><i><u style="width:${Math.min(100, 100 * (s[k] || 0) / max)}%"></u>${up && v[k] > s[k] ? `<u class="plus" style="left:${Math.min(100, 100 * s[k] / max)}%;width:${Math.min(100, 100 * v[k] / max) - Math.min(100, 100 * s[k] / max)}%"></u>` : ''}</i><em class="${up && v[k] !== s[k] ? 'chg' : ''}">${val}</em>`;
-  return `<a class="ucard" data-fc="${u.f}" href="#unit/${u.id}${v.enc ? '/' + v.enc : ''}">
-    <div class="art"><img src="${rd(u)}" alt="" loading="lazy"><span class="tier${u.hero ? ' cmd' : ''}">${u.hero ? 'Commander' : esc(u.tl)}</span>${u.roleIcon ? `<img class="role" src="img/hud/${u.roleIcon}" alt="">` : ''}
-      <span class="pin" role="button" tabindex="0" data-pin="${u.id}" aria-pressed="${pinned}" aria-label="${pinned ? 'Remove from' : 'Add to'} comparison" title="${pinned ? 'Remove from' : 'Add to'} comparison">${pinned ? '✓' : '+'}</span></div>
-    <div class="body"><b>${esc(u.name)}</b>${costHtml(v.total, { pop: v.pop })}
-      <div class="mini">${bar('HP', 'hp', MAXV.hp, fmt(v.hp))}${bar('DPS', 'dps', MAXV.dps, fmt(v.dps))}${bar('ARM', 'armour', 10, v.armour)}</div>
-      ${up ? `<div class="kitrow">${v.lo.p.slice(0, 5).map(p => icoHtml(D.upgrades[p].i, 'xs')).join('')}${v.lo.p.length > 5 ? `<small>+${v.lo.p.length - 5}</small>` : ''}</div>` : ''}</div></a>`;
+  const v = cur(u), s = stock(u), up = v.upgraded;
+  const n = (k, txt) => up && Math.abs(v[k] - s[k]) > .05 ? `<em class="chg">${txt}</em>` : txt;
+  return `<a class="ucard" data-fc="${u.f}" href="#unit/${u.id}${v.enc ? '/' + v.enc : ''}"><img src="${sq(u)}" alt="" loading="lazy">
+    <span class="uc-b"><b>${esc(u.name)}</b><small>${esc(u.hero ? 'Commander' : u.tl)}</small>${costHtml(v.total, { pop: v.pop })}
+      <span class="uc-s">${n('hp', fmt(v.hp))} HP · ${n('dps', fmt(v.dps))} DPS · armour ${n('armour', v.armour)}</span></span></a>`;
 }
 const urow = (o, right, cls = '', enc = '') => `<a class="urow ${cls}" data-fc="${o.f}" href="#unit/${o.id}${enc ? '/' + enc : ''}"><img src="${sq(o)}" alt="" loading="lazy"><span>${esc(o.name)}</span>${right != null ? `<em>${right}</em>` : ''}</a>`;
 const fchips = (attr, curv, all = true) => `<span class="chips">${all ? `<button class="chip" ${attr}="all" aria-pressed="${curv === 'all'}">All</button>` : ''}` +
   FK.map(k => `<button class="chip" data-fc="${k}" ${attr}="${k}" aria-pressed="${curv === k}"><img src="${sym(k)}" alt=""><span>${F[k].short}</span></button>`).join('') + '</span>';
-const pageHead = (eyebrow, title, text = '') => `<div class="ph"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1>${text ? `<p>${text}</p>` : ''}</div>`;
+// The page's h1. Pages whose name already shows in the tab row above pass hide, which keeps the h1 for screen readers only.
+const pageHead = (title, text = '', hide = false) => `<div class="ph"><h1${hide ? ' class="vh"' : ''}>${title}</h1>${text ? `<p>${text}</p>` : ''}</div>`;
 const unitOptions = sel => FK.map(k => `<optgroup label="${F[k].name}">${facUnits(k).map(u => `<option value="${u.id}"${u === sel ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</optgroup>`).join('');
 
 /* ---------- tooltip ---------- */
@@ -133,24 +132,18 @@ function tipShow(html, e) {
 }
 const tipHide = () => { tipEl().hidden = true; };
 
-/* ---------- compare tray ---------- */
+/* ---------- compare list ---------- */
 function togglePin(id) {
   const i = S.pins.indexOf(id);
   if (i >= 0) S.pins.splice(i, 1); else { if (S.pins.length >= 4) S.pins.shift(); S.pins.push(id); }
-  store.set('pins', S.pins); drawTray();
-  $$('[data-pin]').forEach(p => { const on = S.pins.includes(p.dataset.pin); p.setAttribute('aria-pressed', on); if (p.classList.contains('pin')) p.textContent = on ? '✓' : '+'; });
+  store.set('pins', S.pins); drawSub();
+  $$('[data-pin]').forEach(p => { const on = S.pins.includes(p.dataset.pin); p.setAttribute('aria-pressed', on); if (p.dataset.pinLabel != null) p.textContent = on ? 'In compare' : 'Compare'; });
   if (S.view === 'compare') { history.replaceState(null, '', '#compare/' + S.pins.join(',')); VIEWS.compare([S.pins.join(',')]); }
-}
-function drawTray() {
-  const t = $('#tray'); t.hidden = !S.pins.length || S.view === 'compare' || S.view === 'play';
-  if (t.hidden) return;
-  t.innerHTML = `<span class="lab">Compare</span><span class="slots">${S.pins.map(id => `<span class="slot" data-fc="${byId[id].f}"><img src="${sq(byId[id])}" alt=""><span>${esc(byId[id].name)}</span><button data-pin="${id}" aria-label="Remove ${esc(byId[id].name)}">×</button></span>`).join('')}</span>
-    ${S.pins.length > 1 ? `<a class="btn sm" href="#compare/${S.pins.join(',')}">Compare ${S.pins.length}</a>` : '<span class="note">pin one more</span>'}`;
 }
 
 /* ---------- search palette ---------- */
-const PAGES = [['roster', 'Roster', 'Every squad and commander'], ['upgrades', 'Upgrades', 'Every piece of wargear and research'], ['duel', 'Duel', 'Two squads with their loadouts, who drops first'], ['matrix', 'Kill matrix', 'One army against another'],
-  ['charts', 'Charts', 'Cost against value'], ['economy', 'Economy', 'Income calculator'], ['maps', 'Maps', 'Tactical maps of every battlefield'], ['rules', 'Rules of thumb', 'The numbers worth knowing'], ['codex', 'Codex', 'The full written reference'], ['play', 'Play', 'Phone companion for a match']];
+const PAGES = [['roster', 'Squads', 'Every squad and commander'], ['upgrades', 'Upgrades', 'Wargear and research'], ['compare', 'Compare', 'Up to four squads side by side'], ['duel', 'Duel', 'Two squads, who drops first'], ['matrix', 'Kill matrix', 'One army against another'],
+  ['charts', 'Charts', 'Cost against value'], ['economy', 'Economy', 'Income calculator'], ['maps', 'Maps', 'Tactical maps'], ['rules', 'Key numbers', 'Armour, hit chances, constants'], ['codex', 'Codex', 'The written reference'], ['play', 'Play', 'Build orders and counters during a match']];
 let palSel = 0, palItems = [];
 function hl(text, q) { const i = text.toLowerCase().indexOf(q); return i < 0 || !q ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)); }
 function palSearch(q) {
@@ -159,7 +152,7 @@ function palSearch(q) {
   const take = (arr, n) => arr.filter(x => x.s < 9).sort((a, b) => a.s - b.s).slice(0, n);
   if (!q) {
     out.push(['Go to', PAGES.map(p => ({ href: '#' + p[0], gl: p[1][0], t: p[1], d: p[2] }))]);
-    FK.forEach(f => out[0][1].push({ href: '#faction/' + f, img: sym(f), t: F[f].name, d: 'Faction dossier' }));
+    FK.forEach(f => out[0][1].push({ href: '#faction/' + f, img: sym(f), t: F[f].name, d: 'Faction overview' }));
     return out;
   }
   const us = take(U.map(u => ({ s: score(u.name, u.search), href: '#unit/' + u.id, img: sq(u), t: u.name, d: `${F[u.f].name} · ${u.hero ? 'Commander' : u.tl} · ${fmt(stock(u).hp)} HP`, k: 'Squad' })), 8);
@@ -169,7 +162,7 @@ function palSearch(q) {
   if (ups.length) out.push(['Upgrades', ups]);
   const rs = take(Object.entries(D.research).map(([id, r]) => ({ s: score(r.n), href: '#upgrades/research/' + r.f, img: upi(r.i), t: r.n, d: `${F[r.f].name} research · ${r.d.split('\n')[0]}`, k: 'Research' })), 5);
   if (rs.length) out.push(['Research', rs]);
-  const fs = take(FK.map(f => ({ s: score(F[f].name), href: '#faction/' + f, img: sym(f), t: F[f].name, d: 'Faction dossier', k: 'Faction' })), 4);
+  const fs = take(FK.map(f => ({ s: score(F[f].name), href: '#faction/' + f, img: sym(f), t: F[f].name, d: 'Faction overview', k: 'Faction' })), 4);
   if (fs.length) out.push(['Factions', fs]);
   if (MX) { const ms = take(MX.map(m => ({ s: score(m.title, (m.biome || '').toLowerCase()), href: '#map/' + m.id, img: m.minimap ? `maps/${m.id}_t.jpg` : null, gl: 'M', t: m.title, d: `${m.group === 'Multiplayer' ? m.mode : m.group} · ${m.players} players · ${m.size[0]} × ${m.size[1]} m`, k: 'Map' })), 5); if (ms.length) out.push(['Maps', ms]); }
   const ps = take(PAGES.map(p => ({ s: score(p[1], p[2].toLowerCase()), href: '#' + p[0], gl: p[1][0], t: p[1], d: p[2], k: 'Page' })), 4);
@@ -193,14 +186,22 @@ function palGo(i) { const it = palItems[i]; if (!it) return; $('#pal').close(); 
 
 /* ---------- routing ---------- */
 const VIEWS = {};   // name -> render(args); filled in by the page scripts
-const NAV_OF = { faction: 'roster', compare: 'roster', unit: 'roster', home: 'home', charts: 'more', economy: 'more', maps: 'more', rules: 'more', codex: 'more', play: 'more', more: 'more' };
+// Each page belongs to one top-level section; sections with more than one page get a tab row.
+const GROUP = { home: 'home', roster: 'units', faction: 'units', unit: 'units', upgrades: 'units', compare: 'units', duel: 'fight', matrix: 'fight', charts: 'fight', economy: 'economy', maps: 'maps', rules: 'rules', codex: 'rules', play: 'play' };
+const SUBS = { units: [['roster', 'Squads'], ['upgrades', 'Upgrades'], ['compare', 'Compare']], fight: [['duel', 'Duel'], ['matrix', 'Kill matrix'], ['charts', 'Charts']], rules: [['rules', 'Key numbers'], ['codex', 'Codex']] };
+function drawSub() {
+  const el = $('#sub'), items = SUBS[GROUP[S.view]]; el.hidden = !items; if (!items) return;
+  const here = S.view === 'unit' || S.view === 'faction' ? 'roster' : S.view;
+  el.innerHTML = items.map(([k, t]) => `<a href="#${k}"${k === here ? ' aria-current="page"' : ''}>${t}${k === 'compare' && S.pins.length ? ` <small>${S.pins.length}</small>` : ''}</a>`).join('');
+}
 function setTheme(f) { if (f && F[f]) document.body.dataset.theme = f; else delete document.body.dataset.theme; }
 function show(name, args) {
   const changed = S.view !== name || name === 'unit'; const prev = S.view; S.view = name;
   document.body.dataset.view = name;
   $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + name));
-  $$('[data-nav]').forEach(a => { const on = a.dataset.nav === name || a.dataset.nav === NAV_OF[name]; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  setTheme(null); const keep = VIEWS[name](args || []); drawTray();
+  const g = GROUP[name];
+  $$('[data-nav]').forEach(a => { const on = a.dataset.nav === g || (a.dataset.nav === 'more' && (g === 'maps' || g === 'rules' || g === 'home')); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  setTheme(null); drawSub(); const keep = VIEWS[name](args || []);
   if (changed && keep !== 'keep') scrollTo(0, 0);
   if (prev !== name) $('#more').hidden = true;
 }

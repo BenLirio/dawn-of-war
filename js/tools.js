@@ -8,18 +8,18 @@ const built = (id, html) => { const v = $(id); if (v.dataset.built) return false
 /* ---------- charts ---------- */
 const AX = { secs: 'Cost in income-seconds', pop: 'Population', speed: 'Speed', range: 'Range', hp: 'Squad HP', ehp: 'Toughness vs AP 1 (HP ÷ damage let through)', dps: 'Damage per second (best of ranged or melee)', armour: 'Armour' };
 const AXS = { secs: 'Cost', pop: 'Population', speed: 'Speed', range: 'Range', hp: 'Squad HP', ehp: 'Toughness vs AP 1', dps: 'Damage per second', armour: 'Armour' };
-const KITNOTE = { stock: 'Squads as built, with no upgrades.', best: 'Squads with their strongest wargear and every squad-size upgrade, and the cost of those upgrades added.', mine: 'Squads with the loadouts you saved on their pages. Squads you have not saved are shown as built.' };
+const KITNOTE = { stock: 'Stock squads.', best: 'Best kits, with the cost of the upgrades added.', mine: 'Your saved kits; squads without one are stock.' };
 let chAvg = 0;
 VIEWS.charts = () => {
-  built('#v-charts', pageHead('Value charts', 'Charts', 'Every squad plotted on what it costs against what it gives. Squads above the dashed line are bargains on that measure. An income-second is one second of base income (310 Requisition, 15 Power or 24.6 Dominion a minute), which puts all four factions on one cost scale.') +
+  built('#v-charts', pageHead('Charts', 'Squads above the dashed line are better than average on that measure. An income-second is one second of base income: 310 Requisition, 15 Power or 24.6 Dominion a minute.', true) +
     `<div class="tools ch-tools"><label class="inl">Across <select id="ch-x"><option value="secs">Cost in income-seconds</option><option value="pop">Population</option><option value="speed">Speed</option><option value="range">Range</option><option value="armour">Armour</option></select></label>
      <label class="inl">Up <select id="ch-y"><option value="hp">Squad HP</option><option value="ehp">Toughness vs small arms (AP 1)</option><option value="dps">Damage per second</option><option value="range">Range</option><option value="speed">Speed</option></select></label>
      <label class="inl"><input type="checkbox" id="ch-heroes" checked> Commanders</label><label class="inl" title="Log scales spread out the cheap squads instead of squeezing them into a corner"><input type="checkbox" id="ch-log" checked> Log scales</label></div>
      <div class="tools"><span id="ch-kit"></span><span class="sp"></span><span class="chips" id="ch-fac"></span></div>
-     <div class="panel ch-box"><div id="ch-plot"></div></div><div id="ch-read" class="ch-read" hidden></div><p class="note" id="ch-note"></p>`);
+     <div class="ch-box"><div id="ch-plot"></div></div><div id="ch-read" class="ch-read" hidden></div><p class="note" id="ch-note"></p>`);
   $('#ch-kit').innerHTML = kitSeg();
   $('#ch-fac').innerHTML = FK.map(k => `<button class="chip" data-fc="${k}" data-chf="${k}" aria-pressed="${S.cf.has(k)}"><img src="${sym(k)}" alt=""><span>${F[k].short}</span></button>`).join('');
-  $('#ch-note').textContent = KITNOTE[S.kit] + (touch() ? ' Tap a squad for its numbers.' : ' Hover a squad for its numbers, click to open it.');
+  $('#ch-note').textContent = KITNOTE[S.kit];
   $('#ch-read').hidden = true;
   scatter();
 };
@@ -55,14 +55,13 @@ const ecoState = { fac: 'spm', team: 1, pts: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0
 // average supply a squad of this faction charges a minute, in the resource the faction pays it in
 function ecoSupplyEach(f) { const k = f === 'nec' ? 'dom' : 'req', v = U.filter(u => u.f === f && !u.hero).map(u => (stock(u).upkeep || {})[k]).filter(x => x > 0); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0; }
 VIEWS.economy = () => {
-  if (built('#v-economy', pageHead('Income calculator', 'Economy', 'Tap the points and nodes you hold to see what you earn a minute and what is worth buying next.') +
+  if (built('#v-economy', pageHead('Economy', 'Select the points and nodes you hold to see income a minute and the best next buy.') +
     `<div class="tools" id="eco-top"></div>
-     <div class="eco"><div class="panel eco-board" id="eco-board"></div><div><div class="eco-out" id="eco-out"></div><h3 class="lab">What to do next</h3><div id="eco-next"></div></div></div>
-     <h3 class="lab">Worth remembering</h3><div class="facts three" id="eco-facts"></div>
-     <details class="eco-ref"><summary>Reference tables</summary>
-       <div class="two"><div><h3 class="lab">Diminishing returns</h3><div id="eco-tax"></div></div><div><h3 class="lab">What a point pays (whole team, a minute)</h3><div id="eco-point"></div></div></div>
-       <div class="two"><div><h3 class="lab">Command Points in skirmish and multiplayer</h3><div id="eco-cp"></div></div><div><h3 class="lab">Ork Waaagh! meter</h3><div id="eco-w"></div><h3 class="lab">Start and refunds</h3><div id="eco-start"></div></div></div>
-     </details>`)) ecoTables();
+     <div class="eco"><div class="eco-board" id="eco-board"></div><div><div class="eco-out" id="eco-out"></div><h2>Next buy</h2><div id="eco-next"></div></div></div>
+     <h2>How income works</h2><div class="facts" id="eco-facts"></div>
+     <h2>Reference tables</h2>
+       <div class="two"><div><h3>Diminishing returns</h3><div id="eco-tax"></div></div><div><h3>What a point pays (whole team, a minute)</h3><div id="eco-point"></div></div></div>
+       <div class="two"><div><h3>Command Points in skirmish and multiplayer</h3><div id="eco-cp"></div></div><div><h3>Ork Waaagh! meter</h3><div id="eco-w"></div><h3>Start and refunds</h3><div id="eco-start"></div></div></div>`)) ecoTables();
   setTheme(ecoState.fac); ecoInputs(); ecoCalc();
 };
 function ecoInputs() {
@@ -74,9 +73,9 @@ function ecoInputs() {
   const each = ecoSupplyEach(e.fac), nec = e.fac === 'nec';
   $('#eco-board').innerHTML = `<h4>Requisition points ${who}</h4><div class="eco-tiles">${e.pts.map((v, i) => tile('pts', i, v)).join('')}</div>
    <h4>Power nodes ${who}</h4><div class="eco-tiles">${e.nodes.map((v, i) => tile('nodes', i, v)).join('')}</div>
-   <p class="note">Each tap steps a tile up: held, then Listening Post I, II, III (or 1 to 3 generators on a node), then back to empty.</p>
+   <p class="note">Each press steps a tile up: held, then Listening Post I to III (or 1 to 3 generators), then empty.</p>
    <h4>Squads in your army <b id="eco-sqv">${e.squads}</b></h4><input type="range" data-eco="squads" min="0" max="25" value="${e.squads}" aria-label="Squads in your army">
-   <p class="note">Each squad costs about ${each} ${nec ? 'Dominion' : 'Requisition'} a minute in supply. That is this faction's average; basic infantry cost less, vehicles more.</p>
+   <p class="note">Each squad costs about ${each} ${nec ? 'Dominion' : 'Requisition'} a minute in supply. This is the faction average.</p>
    ${nec ? `<h4>Power Matrix</h4><select data-eco="map" aria-label="Map">${D.maps.map((m, i) => `<option value="${i}"${e.map == i ? ' selected' : ''}>${esc(m.name)} (full income at ${Math.round(m.domcov * 100)}% covered)</option>`).join('')}</select>
      <h4>Map covered by your matrix <b id="eco-cvv">${e.cover}%</b></h4><input type="range" data-eco="cover" min="0" max="100" value="${e.cover}" aria-label="Map covered by your matrix">` : ''}`;
 }
@@ -91,7 +90,7 @@ function ecoIncome(e) {
 }
 function ecoCalc() {
   const e = ecoState, nec = e.fac === 'nec', T = +e.team, r = ecoIncome(e);
-  const card = (k, name, val, parts) => `<div class="eco-card" style="--ec:var(--${k})"><span>${resIcon(k)}${name} a minute</span><b>${fmt(val)}</b><small>${parts.filter(p => p[1] > 0.5 || p[2]).map(p => `${p[3] || ''}${fmt(p[1])} ${p[0]}`).join(' ')}</small></div>`;
+  const card = (k, name, val, parts) => `<div class="eco-card"><span>${resIcon(k)}${name} a minute</span><b>${fmt(val)}</b><small>${parts.filter(p => p[1] > 0.5 || p[2]).map(p => `${p[3] || ''}${fmt(p[1])} ${p[0]}`).join(' ')}</small></div>`;
   const cards = [];
   if (nec) cards.push(card('dom', 'Dominion', r.dom, [['Power Matrix', r.matrix, 1], ['from points', r.ptsDom, 0, '+ '], ['army supply', r.domGross - r.dom, 0, '− ']]));
   cards.push(card('req', 'Requisition', r.req, [['HQ', 310, 1], ['from points', r.myReq, 0, '+ '], ['diminishing returns', r.myReq - r.keptReq, 0, '− '], ['army supply', r.grossReq - r.req, 0, '− ']]));
@@ -107,9 +106,9 @@ function ecoCalc() {
   options.forEach(o => { o.pay = !o.cost ? 0 : o.cost.req && o.g.req > 0.5 ? o.cost.req / o.g.req : o.cost.dom && o.g.dom > 0.05 ? o.cost.dom / o.g.dom : Infinity; });
   options.sort((a, b) => a.pay - b.pay);
   const g = o => { const p = Object.fromEntries(Object.entries(o.g).filter(x => x[1] > 0.05).map(x => [x[0], +x[1].toFixed(1)])); return Object.keys(p).length ? costHtml(p, { plus: true }) : '<span class="note">nothing more</span>'; };
-  const pay = o => !o.cost ? 'costs nothing but the walk' : o.pay === Infinity ? 'pays in a different resource' : `pays for itself in <b>${o.pay >= 1 ? Math.floor(o.pay) + ' min ' + Math.round(o.pay % 1 * 60) + ' s' : Math.round(o.pay * 60) + ' s'}</b>`;
-  $('#eco-next').innerHTML = (options.length ? `<div class="eco-opts">${options.map(o => `<div class="eco-opt"><b>${o.t}</b><span class="eco-oc">${o.cost ? costHtml(o.cost) : '<span class="cost"><span class="free">free</span></span>'}<i>→</i>${g(o)}<small>a minute</small></span><span class="eco-op">${pay(o)}</span></div>`).join('')}</div>` : '<p class="note">Everything on the board is held and fully built.</p>') +
-    `<p class="note">Cost, then what it adds a minute${T > 1 ? ' (your share)' : ''}. Sorted by how fast each one pays for itself, counting only the resource it costs most of.${T > 1 ? ' In a team, point and node income is split evenly, so each teammate gets the same amount.' : ''}</p>`;
+  const pay = o => !o.cost ? 'at once' : o.pay === Infinity ? 'a different resource' : (o.pay >= 1 ? Math.floor(o.pay) + ' min ' + Math.round(o.pay % 1 * 60) + ' s' : Math.round(o.pay * 60) + ' s');
+  $('#eco-next').innerHTML = (options.length ? `<div class="tw"><table><tr><th>Action</th><th>Cost</th><th>Adds a minute</th><th>Pays back in</th></tr>${options.map(o => `<tr><td>${o.t}</td><td>${o.cost ? costHtml(o.cost) : 'free'}</td><td>${g(o)}</td><td>${pay(o)}</td></tr>`).join('')}</table></div>` : '<p class="note">Everything on the board is held and fully built.</p>') +
+    `<p class="note">Fastest payback first.${T > 1 ? ' Amounts are your share: point and node income is split evenly between teammates.' : ''}</p>`;
   const next = fp >= 0 ? after(c => c.pts[fp] = 1).req - r.req : 0;
   $('#eco-facts').innerHTML = [['310 + 15', 'Your HQ pays 310 Requisition and 15 Power a minute for free. Nothing reduces it except army supply.'],
     ['+65 a point', 'A Requisition point pays 65 a minute. Each Listening Post level adds another 65, so a level III post pays 260.'],
@@ -136,16 +135,15 @@ function ecoTables() {
 let mxView = null, mxId = null, mxLayers = {}, mxBase = 'minimap';
 const mapF = { mp: 0, sort: 'name' };
 VIEWS.maps = args => {
-  built('#v-maps', pageHead('Battlefields', 'Maps', 'Every battlefield from above: where you cannot walk, what blocks line of sight, and where the starts, points, cover and garrisons are. Drag to move, scroll or pinch to zoom.') +
+  built('#v-maps', pageHead('Maps', 'Drag to move, scroll or pinch to zoom.') +
     `<div class="tools"><span id="map-chips" class="chips"></span></div>
      <div id="mx" class="mx" hidden>
        <div class="mx-stage"><div id="mx-canvas"></div><div id="mx-tip" class="mx-tip" hidden></div><div id="mx-load" class="mx-load">Loading map</div>
          <div class="mx-ctl"><span id="mx-base" class="chips"></span><button class="chip" data-mxreset>Reset view</button></div></div>
-       <aside class="mx-side"><div id="mx-info"></div><h3 class="lab">Show</h3><div id="mx-layers" class="mx-layers"></div><div id="mx-legend"></div></aside>
+       <aside class="mx-side"><div id="mx-info"></div><h3>Show</h3><div id="mx-layers" class="mx-layers"></div><div id="mx-legend"></div></aside>
      </div>
      <div id="map-cards" class="map-cards"></div>
-     <h3 class="lab">Multiplayer maps compared</h3>
-     <p class="note">Each map plays one mode only. The Necron column is the share of the map your Power Matrix must cover to reach the 100 Dominion a minute cap.</p>
+     <h2>Multiplayer maps compared</h2>
      <div class="tools"><label class="inl">Sort <select id="map-sort"><option value="name">Name</option><option value="area">Size</option><option value="req">Requisition points</option><option value="pow">Power nodes</option><option value="perp">Points per player</option><option value="domcov">Necron coverage needed</option></select></label></div>
      <div class="tw" id="map-table"></div><p class="note" id="map-foot"></p>`);
   drawMapTable(); mapCards();
@@ -163,20 +161,20 @@ function drawMapTable() {
   $('#map-table').innerHTML = `<table class="map-t"><tr><th>Map</th><th>Players</th><th>Mode</th><th>Size</th><th>Requisition points</th><th>Power nodes</th><th class="n">Per player</th><th class="n">Garrisons</th><th class="n">Necron cap at</th><th>Terrain</th></tr>${list.map(m => `<tr><td>${idOf(m) ? `<a href="#map/${idOf(m)}"><b>${esc(m.name)}</b></a>` : `<b>${esc(m.name)}</b>`}</td><td>${m.players}</td><td style="color:${mc[m.mode] || 'inherit'}">${esc(m.mode)}${m.strategic ? ` · ${m.strategic} flags` : ''}${m.drops ? ` · ${m.drops} drop sites` : ''}</td>
     <td><span class="map-bar"><u style="width:${100 * m.area / mxA}%"></u></span>${m.w} × ${m.h}</td>
     <td>${pips(m.req, 'var(--req)')}</td><td>${pips(m.pow, 'var(--pow)')}</td><td class="n">${fmt(m.perp)}</td><td class="n">${m.garrisons || ''}</td><td class="n">${Math.round(m.domcov * 100)}%</td><td class="note">${esc(m.biome)}</td></tr>`).join('')}</table>`;
-  $('#map-foot').textContent = 'Annihilation: destroy every enemy HQ. Domination: 4,000 victory points, earned at 3, 6 or 12 a second for leading by one, two or all three flags. Maelstrom: 250 points in 1v1 or 500 in 2v2, 10 per objective. Display names are matched to the game\'s internal map files by size and point counts.';
+  $('#map-foot').textContent = 'Necron cap: the share of the map the Power Matrix must cover to reach 100 Dominion a minute. Annihilation: destroy every enemy HQ. Domination: 4,000 victory points, earned at 3, 6 or 12 a second for leading by one, two or all three flags. Maelstrom: 250 points in 1v1 or 500 in 2v2, 10 per objective.';
 }
 function mapCards() {
   if (!MX) { $('#map-cards').innerHTML = ''; return; }
   const showM = m => !mapF.mp || (m.group === 'Multiplayer' && m.players == mapF.mp) || (mapF.mp == 1 && m.group !== 'Multiplayer');
   const groups = [['1v1 maps', m => m.group === 'Multiplayer' && m.players == 2], ['2v2 maps', m => m.group === 'Multiplayer' && m.players == 4], ['3v3 maps', m => m.group === 'Multiplayer' && m.players == 6], ['Co-op: Defence and The Last Stand', m => m.group !== 'Multiplayer']];
-  $('#map-cards').innerHTML = groups.map(([t, f]) => { const l = MX.filter(m => f(m) && showM(m)).sort((a, b) => a.title.localeCompare(b.title)); return l.length ? `<h3 class="lab">${t}</h3>` + l.map(m => `<button class="map-card" data-mapcard="${m.id}" aria-pressed="${m.id === mxId}">${m.minimap ? `<img loading="lazy" src="maps/${m.id}_t.jpg" alt="">` : '<div class="noimg">no minimap in the files</div>'}<b>${esc(m.title)}</b><span>${m.group === 'Multiplayer' ? esc(m.mode) : m.group} · ${m.size[0]} × ${m.size[1]} m</span></button>`).join('') : ''; }).join('');
+  $('#map-cards').innerHTML = groups.map(([t, f]) => { const l = MX.filter(m => f(m) && showM(m)).sort((a, b) => a.title.localeCompare(b.title)); return l.length ? `<h3>${t}</h3>` + l.map(m => `<button class="map-card" data-mapcard="${m.id}" aria-pressed="${m.id === mxId}">${m.minimap ? `<img loading="lazy" src="maps/${m.id}_t.jpg" alt="">` : '<div class="noimg">no minimap</div>'}<b>${esc(m.title)}</b><span>${m.group === 'Multiplayer' ? esc(m.mode) : m.group} · ${m.size[0]} × ${m.size[1]} m</span></button>`).join('') : ''; }).join('');
 }
 async function openMap(id, scroll) {
   const m = MX && MX.find(x => x.id === id); if (!m) return;
   mxId = id; mapCards(); $('#mx').hidden = false; $('#mx-load').hidden = false; $('#mx-load').textContent = 'Loading map';
   if (mxView) { mxView.dispose(); mxView = null; }
   const row = (k, v) => v === '' || v == null ? '' : `<dt>${k}</dt><dd>${v}</dd>`;
-  $('#mx-info').innerHTML = `<span class="eyebrow">${m.group === 'Multiplayer' ? esc(m.mode) : esc(m.group)} · ${m.players} players</span><h2>${esc(m.title)}</h2><p class="note" id="mx-desc"></p>
+  $('#mx-info').innerHTML = `<h2>${esc(m.title)}</h2><p>${m.group === 'Multiplayer' ? esc(m.mode) : esc(m.group)}, ${m.players} players</p><p class="note" id="mx-desc"></p>
    <dl>${row('Playable area', `${m.size[0]} × ${m.size[1]} m`)}
    ${row('Requisition points', m.req ? `${m.req} · ${m.req * 65} a minute in total` : '')}${row('Power nodes', m.pow ? `${m.pow} · ${m.pow * 15} a minute in total` : '')}
    ${row('Domination flags', m.flags || '')}${row('Maelstrom drop sites', m.drops || '')}${row('Garrisons', m.garrisons || '')}${row('Cover objects', m.covers || '')}
@@ -196,25 +194,25 @@ async function openMap(id, scroll) {
     const has = k => k === 'turret' ? v.rec.marks.some(x => ['turret', 'fort', 'retreat', 'spawn'].includes(x.k)) : k === 'garrison' || k === 'cover' ? v.rec.marks.some(x => x.k === k) : k === 'medium' ? v.rec.medium.length : true;
     $('#mx-layers').innerHTML = TAC_LAYERS.filter(l => has(l.k)).map(l => { const on = mxLayers[l.k] ?? l.on; v.setLayer(l.k, on); return `<button class="chip" data-mxl="${l.k}" aria-pressed="${on}">${l.label}</button>`; }).join('');
     const ic = (n, t) => `<span><img src="maps/icons/${n}.png" alt="">${t}</span>`, sw = (css, t) => `<span><i style="${css}"></i>${t}</span>`, mark = k => v.rec.marks.some(x => x.k === k);
-    $('#mx-legend').innerHTML = `<h3 class="lab">Key</h3><div class="mx-key">${ic('requisition', 'Requisition point')}${ic('power', 'Power node')}${m.flags ? ic('flag', 'Domination flag') : ''}${m.drops ? ic('dropzone', 'Drop site') : ''}${mark('turret') ? ic('turret', 'Turret') : ''}${mark('cover') ? ic('cover', 'Cover') : ''}
-      ${sw('background:#1976d2;border:1.5px solid #000;width:13px;height:13px', 'Start position (HQ), numbered by player, in its default team\'s colour')}${mark('retreat') ? ic('retreat', 'Retreat point') : ''}${mark('fort') ? sw('background:#f1ead8;transform:rotate(45deg);width:10px;height:10px;margin:0 4px', 'Starting fortification') : ''}${mark('spawn') ? sw('background:#58c46a;width:10px;height:10px;margin:0 4px', 'Enemy spawn building') : ''}${mark('garrison') ? sw('background:#0b0d10;border:1.5px solid #e3c58f;border-radius:50%;width:14px;height:14px', 'Garrison (our own symbol; the game has no icon for it)') : ''}${sw('background:rgba(6,8,11,.9);border:1.5px solid #e8825f', 'Impassable, blocks line of sight')}${sw('background:repeating-linear-gradient(45deg,#14283a 0 3px,#5fb0cc 3px 4px);border:1.5px solid #5fb0cc', 'Impassable, but you can see and shoot across')}
+    $('#mx-legend').innerHTML = `<h3>Key</h3><div class="mx-key">${ic('requisition', 'Requisition point')}${ic('power', 'Power node')}${m.flags ? ic('flag', 'Domination flag') : ''}${m.drops ? ic('dropzone', 'Drop site') : ''}${mark('turret') ? ic('turret', 'Turret') : ''}${mark('cover') ? ic('cover', 'Cover') : ''}
+      ${sw('background:#1976d2;border:1.5px solid #000;width:13px;height:13px', 'Start position (HQ), numbered by player, in its default team\'s colour')}${mark('retreat') ? ic('retreat', 'Retreat point') : ''}${mark('fort') ? sw('background:#f1ead8;transform:rotate(45deg);width:10px;height:10px;margin:0 4px', 'Starting fortification') : ''}${mark('spawn') ? sw('background:#58c46a;width:10px;height:10px;margin:0 4px', 'Enemy spawn building') : ''}${mark('garrison') ? sw('background:#0b0d10;border:1.5px solid #e3c58f;border-radius:50%;width:14px;height:14px', 'Garrison') : ''}${sw('background:rgba(6,8,11,.9);border:1.5px solid #e8825f', 'Impassable, blocks line of sight')}${sw('background:repeating-linear-gradient(45deg,#14283a 0 3px,#5fb0cc 3px 4px);border:1.5px solid #5fb0cc', 'Impassable, but you can see and shoot across')}
       ${mark('garrison') ? sw('background:#e3c58f55;border:1.5px solid #e3c58f;border-radius:50%', 'Garrison, to scale') : ''}${mark('cover') ? sw('background:#7fd0a033;border:1.5px dashed #7fd0a0;border-radius:50%', 'Cover area, to scale') : ''}</div>
-      <p class="note">Hover or tap an icon for details. Flying units ignore the terrain.</p>`;
+      <p class="note">Select an icon for details. Flying units ignore terrain.</p>`;
   } catch (err) { $('#mx-load').hidden = false; $('#mx-load').textContent = 'Could not load this map: ' + err.message; }
 }
 
 /* ---------- rules ---------- */
 VIEWS.rules = () => {
-  if (built('#v-rules', pageHead('Rules of engagement', 'Rules of thumb', 'The numbers worth knowing by heart. The Codex has the longer explanations.') +
+  if (built('#v-rules', pageHead('Key numbers', '', true) +
     `<div class="facts" id="rule-facts"></div>
-     <h3 class="lab">Damage that gets through, by armour and AP</h3>
-     <p class="note">Each point of armour above the weapon's AP removes 8% of the damage. AP at or above the armour does full damage. Armour and AP both stop at 10, so armour alone never cuts more than 80%. Rows are armour, columns are AP.</p>
+     <h2>Damage that gets through, by armour and AP</h2>
+     <p class="note">Each point of armour above the weapon's AP removes 8% of the damage. Both stop at 10, so armour never cuts more than 80%. Rows are armour, columns are AP.</p>
      <div class="rule-mx"><table class="rule-matrix" id="rule-matrix"></table><div class="rule-read" id="rule-read"></div></div>
-     <h3 class="lab">Loadouts counted below</h3><div class="tools"><span id="rule-kit"></span></div>
-     <h3 class="lab">Weapons that can miss</h3>
-     <p class="note">Most weapons always hit. These roll to hit, with one chance against infantry and another against vehicles, walkers and bikes. A miss deals nothing to the target.</p>
-     <div class="tw" id="rule-miss"></div><p class="note">Vehicles here means anything the game sizes as big: vehicles, walkers and bikes. Turrets that can miss are listed in the Codex combat page.</p>
-     <h3 class="lab">Who has which armour</h3><div class="tw" id="rule-armour"></div>`)) {
+     <h2>Weapons that can miss</h2>
+     <div class="tools"><span id="rule-kit"></span></div>
+     <p class="note">Most weapons always hit. These roll to hit, with one chance against infantry and another against anything the game sizes as large: vehicles, walkers and bikes.</p>
+     <div class="tw" id="rule-miss"></div>
+     <h2>Who has which armour</h2><div class="tw" id="rule-armour"></div>`)) {
     const facts = [['−8% per point', 'of armour above the weapon\'s AP. Every hit still deals at least 10%.'], ['Larger of the two', 'Armour and invulnerable save do not stack against sustained fire.'],
       ['×0.7 on the move', 'Most ranged weapons lose 30% while the squad moves. Melta rifles, flamers and a few others do not.'], ['×0.7 into melee', 'Shooting at a target that is locked in melee deals 30% less.'],
       ['×0.7 melee', 'taken by melee specialists, which includes most Space Marine infantry and Shoota Boyz.'], ['−30% damage', 'taken while retreating, and by a stealthed unit that has not been revealed.'],
@@ -238,26 +236,26 @@ VIEWS.rules = () => {
 function matrixRead(a, p) {
   const m = Engine.armourMult(a, p), who = U.filter(u => !u.hero && Math.round(stock(u).armour) === a).slice(0, 3).map(u => u.name);
   $$('#rule-matrix td.hl').forEach(x => x.classList.remove('hl')); $(`#rule-matrix td[data-a="${a}"][data-p="${p}"]`)?.classList.add('hl');
-  $('#rule-read').innerHTML = `<span class="eyebrow">Armour ${a} · AP ${p}</span><b>${Math.round(m * 100)}% gets through</b><span class="note">${p >= a ? 'AP meets the armour, so the hit lands in full.' : `${a - p} point${a - p > 1 ? 's' : ''} of armour over the AP, 8% each.`} A 100-damage hit deals ${Math.round(100 * Math.max(.1, m))}.${who.length ? ' Armour ' + a + ' is worn by ' + who.map(esc).join(', ') + '.' : ''}</span>`;
+  $('#rule-read').innerHTML = `<b>Armour ${a} against AP ${p}: ${Math.round(m * 100)}% gets through</b><span class="note">${p >= a ? 'AP meets the armour, so the hit lands in full.' : `${a - p} point${a - p > 1 ? 's' : ''} of armour over the AP, 8% each.`} A 100-damage hit deals ${Math.round(100 * Math.max(.1, m))}.${who.length ? ' Armour ' + a + ' is worn by ' + who.map(esc).join(', ') + '.' : ''}</span>`;
 }
 
 /* ---------- codex ---------- */
 let cxPage = null;
 VIEWS.codex = args => {
   const v = $('#v-codex');
-  if (!W) { v.innerHTML = pageHead('Codex', 'Codex', 'The written reference could not be loaded. Run <code>python3 -I site/build_wiki.py</code> to build it.'); return; }
+  if (!W) { v.innerHTML = pageHead('Codex', 'The written reference could not be loaded.'); return; }
   const page = W.byId[args[0]];
   if (page && page.f) setTheme(page.f);
   built('#v-codex', `<div class="cx"><nav class="cx-nav" aria-label="Codex pages"><input type="search" id="cx-q" placeholder="Search the codex" aria-label="Search the codex"><div id="cx-list"></div></nav><article class="cx-art" id="cx-art"></article><aside class="cx-toc" id="cx-toc"></aside></div>`);
   cxNav(page); $('.cx').classList.toggle('index', !page);
   if (!page) { cxPage = null; $('#cx-toc').innerHTML = '';
     const groups = [...new Set(W.pages.map(p => p.group))];
-    $('#cx-art').innerHTML = `<span class="eyebrow">The written reference · ${W.pages.length} pages</span><h1>Codex</h1><p class="cx-stamp">The long read behind the tools: rules, economy and every faction, section by section.</p>
-      ${groups.map(g => { const ps = W.pages.filter(p => p.group === g), f = ps[0].f; return `<div ${f ? `data-fc="${f}"` : ''}><h3 class="lab">${f ? `<img src="${sym(f)}" alt="">` : ''}${esc(g)}</h3><div class="cx-cards">${ps.map(p => `<a class="cx-card" href="#codex/${p.id}"><b>${esc(p.short)}</b><span>${esc(p.toc.filter(t => t.l === 2).slice(0, 4).map(t => t.t).join(' · '))}</span></a>`).join('')}</div></div>`; }).join('')}`;
+    $('#cx-art').innerHTML = `<h1 class="vh">Codex</h1>
+      ${groups.map(g => { const ps = W.pages.filter(p => p.group === g), f = ps[0].f; return `<div ${f ? `data-fc="${f}"` : ''}><h2>${f ? `<img src="${sym(f)}" alt="">` : ''}${esc(g)}</h2><ul class="pagelist">${ps.map(p => `<li><a href="#codex/${p.id}">${esc(p.short)}</a><span>${esc(p.toc.filter(t => t.l === 2).slice(0, 4).map(t => t.t).join(', '))}</span></li>`).join('')}</ul></div>`; }).join('')}`;
     return; }
   if (cxPage !== page) { cxPage = page;
-    $('#cx-art').innerHTML = `<a class="cx-back" href="#codex">‹ All codex pages</a><span class="eyebrow">${esc(page.group)}</span><h1>${esc(page.title)}</h1><p class="cx-stamp">${esc(page.stamp)} <button class="cx-all" data-cxall>Open all sections</button></p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
-    $('#cx-toc').innerHTML = `<h3 class="lab">On this page</h3>` + page.toc.map(t => `<a class="l${t.l}" href="#codex/${page.id}/${t.id}">${esc(t.t)}</a>`).join(''); }
+    $('#cx-art').innerHTML = `<a class="cx-back" href="#codex">‹ All codex pages</a><h1>${esc(page.title)}</h1><p class="cx-stamp">${esc(page.stamp)} <button class="cx-all" data-cxall>Open all sections</button></p>` + page.html.replace(/<(h[234]) id="/g, '<$1 id="h-');
+    $('#cx-toc').innerHTML = `<h3>On this page</h3>` + page.toc.map(t => `<a class="l${t.l}" href="#codex/${page.id}/${t.id}">${esc(t.t)}</a>`).join(''); }
   const target = args[1] && document.getElementById('h-' + args[1]);
   if (target) { const d = target.closest('details'); if (d) d.open = true; requestAnimationFrame(() => requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }))); return 'keep'; }
   scrollTo(0, 0);
