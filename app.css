@@ -627,3 +627,30 @@ sup.src:hover{color:var(--accent)}
 .wg-slot{position:relative} .wg-slot>i{position:absolute;top:1px;right:4px;font-size:14px;font-style:normal}
 .wg+.note{margin:0 0 20px}
 .wg-col>small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- phones only: bigger touch targets, no zoom on focus, tighter squad page ---------- */
+@media (max-width:759px){
+  select,input[type=search],input[type=text]{height:40px;font-size:16px}
+  .seg button{height:38px;padding:0 12px}
+  .chip{height:38px}
+  .btn.sm{height:38px}
+  input[type=checkbox]{width:20px;height:20px}
+  .sub a,.utabs button{padding:10px 0 11px}
+  .sub,.utabs{gap:24px}
+  .stage>img,model-viewer{height:210px}
+  .up-nav a:first-child{flex:none}
+  .up-nav a{min-width:0}
+  .up-title h1{font-size:24px}
+  .up-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;margin:10px 0;padding:8px 0}
+  .up-sum .sum-cost{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .up-sum small{font-size:12px;white-space:nowrap}
+  .up-sum b{font-size:19px}
+  .up-sum>span>em{display:block;margin-left:0}
+  .up-presets .sp{display:none}
+  table.cmp{font-size:14px}
+  table.cmp tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg);min-width:96px;max-width:104px;box-shadow:1px 0 0 var(--line)}
+  table.cmp td{min-width:128px}
+  #answers th:nth-child(n+3),#answers td:nth-child(n+3),#prey th:nth-child(n+3),#prey td:nth-child(n+3){display:none}
+  .opt{padding:11px 6px}
+  .wg-col{width:62px} .wg-col.wide{width:92px} .wt,.wg-slot{height:50px}
+}
