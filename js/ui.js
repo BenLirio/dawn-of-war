@@ -188,7 +188,7 @@ function palGo(i) { const it = palItems[i]; if (!it) return; $('#pal').close(); 
 const VIEWS = {};   // name -> render(args); filled in by the page scripts
 // Each page belongs to one top-level section; sections with more than one page get a tab row.
 const GROUP = { home: 'home', roster: 'units', faction: 'units', unit: 'units', upgrades: 'units', compare: 'units', duel: 'fight', matrix: 'fight', charts: 'fight', economy: 'economy', maps: 'maps', rules: 'rules', codex: 'rules', play: 'play' };
-const SUBS = { units: [['roster', 'Squads'], ['upgrades', 'Upgrades'], ['compare', 'Compare']], fight: [['duel', 'Duel'], ['matrix', 'Kill matrix'], ['charts', 'Charts']], rules: [['rules', 'Key numbers'], ['codex', 'Codex']] };
+const SUBS = { units: [['roster', 'Squads'], ['upgrades', 'Wargear'], ['compare', 'Compare']], fight: [['duel', 'Duel'], ['matrix', 'Kill matrix'], ['charts', 'Charts']], rules: [['rules', 'Key numbers'], ['codex', 'Codex']] };
 function drawSub() {
   const el = $('#sub'), items = SUBS[GROUP[S.view]]; el.hidden = !items; if (!items) return;
   const here = S.view === 'unit' || S.view === 'faction' ? 'roster' : S.view;

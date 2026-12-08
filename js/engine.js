@@ -209,7 +209,7 @@ const Engine = (() => {
     const convSlot = s.opts.some(o => isConvert(o.u)) || (s.pre && isConvert(s.pre));
     const isOn = id => s.in.includes(id) || s.conv === id || (isConvert(id) && !s.conv && !st.converts.length && s.pre === id) || (isConvert(id) && convertTarget(id) === st.defId && (s.conv === id || s.pre === id));
     if (!s.cap || !opts.length) return { kind: 'fixed', s, si, cap: 0, used: 0, items: s.pre ? [{ id: s.pre, on: true, def: true }] : [] };
-    const kind = s.ty === 'loadout' || convSlot ? 'equip' : s.ty === 'double' ? 'multi' : opts.length > 1 ? 'choose' : 'addon';
+    const kind = (s.ty === 'loadout' && s.pre) || convSlot ? 'equip' : s.ty === 'double' ? 'multi' : opts.length > 1 ? 'choose' : 'addon';
     const items = opts.map(o => ({ id: o.u, o, on: isOn(o.u), def: false, lock: '' }));
     const anyOn = items.some(i => i.on);
     if (kind === 'equip') {
